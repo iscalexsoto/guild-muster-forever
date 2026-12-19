@@ -93,3 +93,7 @@ carried between them, clicks on the real buttons, drag and drop, inspection, adm
 offline member, delete; checks for Lua errors and badly anchored text; saves pictures.
 `tests/templates.lua` stands in for the game templates (same child keys and anchors, simple
 art); `MUSTER_NO_TEMPLATES=1` runs everything again with the plain-frame fallback.
+
+## License
+
+MIT, see `LICENSE`.
