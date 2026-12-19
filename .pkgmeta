@@ -1,6 +1,7 @@
 package-as: Muster
 
 ignore:
+  - .github
   - tests
   - docs
   - .gitignore

@@ -1,0 +1,23 @@
+# Builds the AddOn zip and uploads it to CurseForge and GitHub Releases when a tag (v1.2.0, ...)
+# is pushed. Needs the repository secret CF_API_KEY and "## X-Curse-Project-ID:" in Muster.toc.
+name: Release AddOn
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}
+      GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: BigWigsMods/packager@v2
