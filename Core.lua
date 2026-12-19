@@ -1,4 +1,4 @@
--- Muster: shared helpers, saved data, guild roster and the event frame.
+-- Guild Muster Forever: shared helpers, saved data, guild roster and the event frame.
 local ADDON, NS = ...
 local L = NS.L
 
@@ -7,7 +7,7 @@ NS.VERSION = (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetada
 
 function NS.Print(fmt, ...)
     local text = select("#", ...) > 0 and fmt:format(...) or fmt
-    DEFAULT_CHAT_FRAME:AddMessage("|cff8fb8ffMuster|r: " .. text)
+    DEFAULT_CHAT_FRAME:AddMessage("|cff8fb8ffGuild Guild Muster Forever Forever|r: " .. text)
 end
 
 -- True when the value is one of the game's hidden ("secret") values.
@@ -16,7 +16,7 @@ function NS.IsSecret(v)
 end
 
 -- Step log ("trace"): what the player clicked, every hidden message in and out, and any
--- error. Saved in MusterDB.trace, so it lands in WTF\Account\<account>\SavedVariables\Muster.lua
+-- error. Saved in GuildMusterDB.trace, so it lands in WTF\Account\<account>\SavedVariables\GuildMusterForever.lua
 -- when the game saves (logout, exit or /reload).
 local TRACE_MAX = 4000
 local early = {}
@@ -36,7 +36,7 @@ function NS.Trace(fmt, ...)
     end
 end
 
--- A bug in Muster: shown like any other Lua error (when the game shows them), written to the
+-- A bug in Guild Muster Forever: shown like any other Lua error (when the game shows them), written to the
 -- step log, and it never stops the other handlers.
 function NS.Error(err)
     NS.Trace("ERROR %s | %s", tostring(err), debugstack and debugstack(2, 8, 0) or "")
@@ -224,15 +224,15 @@ NS.On("GUILD_ROSTER_UPDATE", ReadRoster)
 
 NS.On("ADDON_LOADED", function(name)
     if name ~= ADDON then return end
-    MusterDB = MusterDB or {}
-    NS.db = MusterDB
-    MusterDB.trace = MusterDB.trace or {}
-    for _, line in ipairs(early) do table.insert(MusterDB.trace, line) end
+    GuildMusterDB = GuildMusterDB or {}
+    NS.db = GuildMusterDB
+    GuildMusterDB.trace = GuildMusterDB.trace or {}
+    for _, line in ipairs(early) do table.insert(GuildMusterDB.trace, line) end
     early = {}
-    MusterDB.received = nil -- phase 0 test data, no longer used
-    MusterDB.minimap = MusterDB.minimap or { angle = 200 }
-    MusterCharDB = MusterCharDB or {}
-    local c = MusterCharDB
+    GuildMusterDB.received = nil -- phase 0 test data, no longer used
+    GuildMusterDB.minimap = GuildMusterDB.minimap or { angle = 200 }
+    GuildMusterCharDB = GuildMusterCharDB or {}
+    local c = GuildMusterCharDB
     -- groups this character leads or helps to run (0.1.0 called them "owned")
     c.managed = c.managed or c.owned or {}
     c.owned = nil
@@ -250,7 +250,7 @@ NS.On("ADDON_LOADED", function(name)
 end)
 
 NS.On("PLAYER_LOGIN", function()
-    NS.Trace("==== login %s, Muster %s, locale %s, guild %s, level %s", tostring(NS.PlayerName()), NS.VERSION,
+    NS.Trace("==== login %s, Guild Muster Forever %s, locale %s, guild %s, level %s", tostring(NS.PlayerName()), NS.VERSION,
         tostring(GetLocale and GetLocale()), tostring(IsInGuild and IsInGuild() and GetGuildInfo and GetGuildInfo("player")),
         tostring(UnitLevel and UnitLevel("player")))
     NS.RequestRoster()

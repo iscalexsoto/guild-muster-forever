@@ -1,5 +1,5 @@
 # Builds the AddOn zip and uploads it to CurseForge and GitHub Releases when a tag (v1.2.0, ...)
-# is pushed. Needs the repository secret CF_API_KEY and "## X-Curse-Project-ID:" in Muster.toc.
+# is pushed. Needs the repository secret CF_API_KEY and "## X-Curse-Project-ID:" in GuildMusterForever.toc.
 name: Release AddOn
 
 on:

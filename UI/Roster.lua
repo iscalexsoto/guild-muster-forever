@@ -1,4 +1,4 @@
--- Muster: a group as its members see it: who is in it and where the leader put them (no gear),
+-- Guild Muster Forever: a group as its members see it: who is in it and where the leader put them (no gear),
 -- plus this character's own roles and data.
 local _, NS = ...
 local L, UI, Groups = NS.L, NS.UI, NS.Groups

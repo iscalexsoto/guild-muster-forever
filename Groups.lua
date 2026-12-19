@@ -1,4 +1,4 @@
--- Muster: groups. Leaders create them and may name admins; guild members ask to join; a
+-- Guild Muster Forever: groups. Leaders create them and may name admins; guild members ask to join; a
 -- manager (leader or admin) approves; approved members send their profile to every manager.
 -- Assignments are symbolic and live only in the AddOn.
 --
@@ -376,7 +376,7 @@ function Groups.Delete(id)
     return true
 end
 
--- Asks every member to update. Nothing pops up for them: they see a note in Muster.
+-- Asks every member to update. Nothing pops up for them: they see a note in Guild Muster Forever.
 function Groups.RequestUpdates(id)
     NS.Trace("action ask update %s", id)
     local n = 0

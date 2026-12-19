@@ -1,4 +1,4 @@
--- Muster: the board a manager sees for one group. Four columns (tanks, healers, damage,
+-- Guild Muster Forever: the board a manager sees for one group. Four columns (tanks, healers, damage,
 -- unassigned) with a card per member, the requests waiting for an answer and the group's tools.
 local _, NS = ...
 local L, UI, Groups, Profile = NS.L, NS.UI, NS.Groups, NS.Profile

@@ -1,4 +1,4 @@
--- Muster: hidden addon messages. Splits long data into pieces, keeps a queue that respects
+-- Guild Muster Forever: hidden addon messages. Splits long data into pieces, keeps a queue that respects
 -- the game's limits (throttle, boss/M+/PvP lockdown) and joins the pieces again on arrival.
 --
 -- Every piece looks like: 1~K~ID~i~n~data
@@ -12,7 +12,7 @@ local L = NS.L
 local Comm = {}
 NS.Comm = Comm
 
-Comm.PREFIX = "Muster"
+Comm.PREFIX = "GuildMuster"
 Comm.PROTOCOL = "1"
 local MAX_LEN = 255
 local HEADER_RESERVE = 20       -- room for "1~K~ID~i~n~" with up to 3-digit counts

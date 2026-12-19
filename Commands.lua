@@ -1,4 +1,4 @@
--- Muster: /muster opens the window. The few commands left are for checking that it works.
+-- Guild Muster Forever: /muster opens the window. The few commands left are for checking that it works.
 local _, NS = ...
 local L = NS.L
 local Comm, Profile, Groups = NS.Comm, NS.Profile, NS.Groups
@@ -118,8 +118,9 @@ local COMMANDS = {
     end,
 }
 
-SLASH_MUSTER1 = "/muster"
-SlashCmdList.MUSTER = function(msg)
+SLASH_GUILDMUSTER1 = "/muster"
+SLASH_GUILDMUSTER2 = "/guildmuster"
+SlashCmdList.GUILDMUSTER = function(msg)
     local cmd, rest = (msg or ""):match("^%s*(%S*)%s*(.-)%s*$")
     cmd = (cmd or ""):lower()
     NS.Trace("command /muster %s", msg or "")

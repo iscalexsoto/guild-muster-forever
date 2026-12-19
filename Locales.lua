@@ -1,13 +1,13 @@
--- Muster: interface text in English and Spanish, chosen by the game's language.
+-- Guild Muster Forever: interface text in English and Spanish, chosen by the game's language.
 local _, NS = ...
 
 local en = {
-    -- slash commands (the window is the main way to use Muster)
-    HELP_TITLE      = "Muster %s - commands:",
+    -- slash commands (the window is the main way to use Guild Muster Forever)
+    HELP_TITLE      = "Guild Muster Forever %s - commands:",
     HELP_OPEN       = "/muster - open or close the window",
-    HELP_STATUS     = "/muster status - can Muster send its hidden messages right now?",
-    HELP_ME         = "/muster me - the data Muster would send about you",
-    HELP_PING       = "/muster ping - who in the guild has Muster",
+    HELP_STATUS     = "/muster status - can Guild Muster Forever send its hidden messages right now?",
+    HELP_ME         = "/muster me - the data Guild Muster Forever would send about you",
+    HELP_PING       = "/muster ping - who in the guild has Guild Muster Forever",
     HELP_MINIMAP    = "/muster minimap - show or hide the minimap button",
     HELP_RESET      = "/muster reset - put the window back in the middle of the screen",
     HELP_LOG        = "/muster log - also print every hidden message in the chat (for testing)",
@@ -16,14 +16,14 @@ local en = {
     NOTE_DONE       = "Note written in the log: %s (the file is saved on logout or /reload)",
     CLEARLOG_DONE   = "Step log emptied.",
     MINIMAP_ON      = "Minimap button shown.",
-    MINIMAP_OFF     = "Minimap button hidden. Open Muster with /muster or from the AddOns menu.",
+    MINIMAP_OFF     = "Minimap button hidden. Open Guild Muster Forever with /muster or from the AddOns menu.",
     RESET_DONE      = "Window moved back to the middle.",
 
     STATUS_GUILD    = "Guild: %s",
-    STATUS_NOGUILD  = "Muster only works inside a guild, and you are not in one.",
+    STATUS_NOGUILD  = "Guild Muster Forever only works inside a guild, and you are not in one.",
     STATUS_PREFIX   = "Message prefix registered: %s",
     STATUS_LOCK     = "Messages blocked right now by the game (boss, M+ or PvP): %s",
-    STATUS_RESTRICT = "AddOns blocked from sending normal chat on this realm (does not affect Muster): %s",
+    STATUS_RESTRICT = "AddOns blocked from sending normal chat on this realm (does not affect Guild Muster Forever): %s",
     STATUS_QUEUE    = "Messages waiting in the queue: %d",
     STATUS_OUTBOX   = "Messages waiting for someone to come online: %d",
     STATUS_AUTO     = "Automatic update when your gear changes: %s",
@@ -38,8 +38,8 @@ local en = {
     SHOW_LOADING    = "(item %d, still loading: repeat the command)",
 
     PING_SENT       = "Ping sent to the guild. Waiting %d seconds for answers...",
-    PING_REPLY      = "Answer from %s (Muster %s)",
-    PING_DONE       = "Ping finished: %d character(s) with Muster answered.",
+    PING_REPLY      = "Answer from %s (Guild Muster Forever %s)",
+    PING_DONE       = "Ping finished: %d character(s) with Guild Muster Forever answered.",
     PING_NOGUILD    = "You are not in a guild.",
 
     SEND_FAIL       = "Could not send to %s: %s",
@@ -69,7 +69,7 @@ local en = {
     CREATE_DONE     = "Group '%s' created.",
     DELETE_DONE     = "'%s' deleted. Members and requests are told when they are online.",
     N_DELETED       = "Group '%s' was deleted by %s.",
-    N_REQUEST       = "%s asks to join '%s'. Open Muster to answer.",
+    N_REQUEST       = "%s asks to join '%s'. Open Guild Muster Forever to answer.",
     N_LEFT          = "%s left '%s'. Their data was deleted.",
     N_APPROVED      = "You were accepted in '%s' by %s. Your data was sent.",
     N_REJECTED      = "Your request to '%s' was turned down by %s.",
@@ -87,7 +87,7 @@ local en = {
     ASSIGN_DONE     = "%s -> %s.",
     ASSIGN_UNSET    = "%s -> unassigned.",
     ASSIGN_MISMATCH = "Placed, but %s did not mark %s as a role they play.",
-    REFRESH_DONE    = "Update asked to %d member(s). They see it next time they open Muster.",
+    REFRESH_DONE    = "Update asked to %d member(s). They see it next time they open Guild Muster Forever.",
     OPEN_DONE       = "'%s' takes requests again.",
     CLOSE_DONE      = "'%s' is closed: no new requests.",
 
@@ -112,7 +112,7 @@ local en = {
     UI_LEVEL_RACE_CLASS = "Level %d %s %s",
 
     UI_OPEN_HELP    = "Groups in your guild that take requests. Asking only sends your name; your gear goes after a leader accepts you.",
-    UI_OPEN_EMPTY   = "No open groups right now. Groups appear here when a guild member with Muster creates one (and is online).",
+    UI_OPEN_EMPTY   = "No open groups right now. Groups appear here when a guild member with Guild Muster Forever creates one (and is online).",
     UI_REQUEST      = "Ask to join",
     UI_LEVEL_TIP    = "Your level is below the group's minimum.",
     UI_OPEN_BOARD   = "Open",
@@ -142,7 +142,7 @@ local en = {
 
     UI_EDIT         = "Edit",
     UI_ASK_UPDATE   = "Ask for update",
-    UI_ASK_UPDATE_TIP = "Members see a note next time they open Muster. Nothing pops up for them.",
+    UI_ASK_UPDATE_TIP = "Members see a note next time they open Guild Muster Forever. Nothing pops up for them.",
     UI_CLOSE_GROUP  = "Close group",
     UI_REOPEN       = "Reopen",
     UI_ARCHIVE      = "Archive",
@@ -187,7 +187,7 @@ local en = {
     UI_SAME         = "same",
     UI_DIFFERENT    = "different",
     UI_VERIFY       = "Verify",
-    UI_VERIFY_TIP   = "Target this player (or be in a group with them, close by) and press Verify: Muster inspects them and compares with what they sent.",
+    UI_VERIFY_TIP   = "Target this player (or be in a group with them, close by) and press Verify: Guild Muster Forever inspects them and compares with what they sent.",
     UI_VERIFY_NOUNIT = "Target %s (or group with them) first.",
     UI_VERIFY_FAR   = "%s is too far to inspect.",
     UI_VERIFY_WAIT  = "Inspecting...",
@@ -219,7 +219,7 @@ local en = {
     UI_F_NOTE       = "Note (optional)",
     UI_F_MINLVL     = "Minimum level (optional)",
     UI_F_MINLVL_HELP = "Lower levels cannot ask to join",
-    UI_CREATE_HELP  = "The group will be shown to guild members who have the Muster AddOn.",
+    UI_CREATE_HELP  = "The group will be shown to guild members who have the Guild Muster Forever AddOn.",
     UI_CREATE_GO    = "Create",
     UI_SAVE         = "Save",
     UI_ERR_NAME     = "Write a name.",
@@ -234,7 +234,7 @@ local en = {
 
     UI_TIP_REQUESTS = "%d request(s) waiting",
     UI_TIP_UPDATE   = "A leader asked you to update your data",
-    UI_TIP_CLICK    = "Click: open or close Muster",
+    UI_TIP_CLICK    = "Click: open or close Guild Muster Forever",
     UI_TIP_DRAG     = "Drag: move this button",
 
     SLOT = {
@@ -252,11 +252,11 @@ local en = {
 }
 
 local es = {
-    HELP_TITLE      = "Muster %s - comandos:",
+    HELP_TITLE      = "Guild Muster Forever %s - comandos:",
     HELP_OPEN       = "/muster - abrir o cerrar la ventana",
-    HELP_STATUS     = "/muster status - ¿puede Muster mandar sus mensajes ocultos ahora?",
-    HELP_ME         = "/muster me - los datos que Muster mandaría de ti",
-    HELP_PING       = "/muster ping - quién en la guild tiene Muster",
+    HELP_STATUS     = "/muster status - ¿puede Guild Muster Forever mandar sus mensajes ocultos ahora?",
+    HELP_ME         = "/muster me - los datos que Guild Muster Forever mandaría de ti",
+    HELP_PING       = "/muster ping - quién en la guild tiene Guild Muster Forever",
     HELP_MINIMAP    = "/muster minimap - mostrar u ocultar el botón del minimapa",
     HELP_RESET      = "/muster reset - devolver la ventana al centro de la pantalla",
     HELP_LOG        = "/muster log - mostrar además cada mensaje oculto en el chat (para pruebas)",
@@ -265,14 +265,14 @@ local es = {
     NOTE_DONE       = "Nota escrita en el registro: %s (el archivo se guarda al salir o con /reload)",
     CLEARLOG_DONE   = "Registro vaciado.",
     MINIMAP_ON      = "Botón del minimapa visible.",
-    MINIMAP_OFF     = "Botón del minimapa oculto. Abre Muster con /muster o desde el menú de AddOns.",
+    MINIMAP_OFF     = "Botón del minimapa oculto. Abre Guild Muster Forever con /muster o desde el menú de AddOns.",
     RESET_DONE      = "Ventana devuelta al centro.",
 
     STATUS_GUILD    = "Guild: %s",
-    STATUS_NOGUILD  = "Muster solo funciona dentro de una guild, y no estás en ninguna.",
+    STATUS_NOGUILD  = "Guild Muster Forever solo funciona dentro de una guild, y no estás en ninguna.",
     STATUS_PREFIX   = "Prefijo de mensajes registrado: %s",
     STATUS_LOCK     = "Mensajes bloqueados ahora por el juego (jefe, M+ o JcJ): %s",
-    STATUS_RESTRICT = "AddOns sin permiso para escribir en el chat normal en este reino (no afecta a Muster): %s",
+    STATUS_RESTRICT = "AddOns sin permiso para escribir en el chat normal en este reino (no afecta a Guild Muster Forever): %s",
     STATUS_QUEUE    = "Mensajes esperando en la cola: %d",
     STATUS_OUTBOX   = "Mensajes esperando a que alguien se conecte: %d",
     STATUS_AUTO     = "Actualización automática al cambiar de equipo: %s",
@@ -287,8 +287,8 @@ local es = {
     SHOW_LOADING    = "(objeto %d, todavía cargando: repite el comando)",
 
     PING_SENT       = "Ping enviado a la guild. Esperando respuestas %d segundos...",
-    PING_REPLY      = "Respuesta de %s (Muster %s)",
-    PING_DONE       = "Ping terminado: respondieron %d personaje(s) con Muster.",
+    PING_REPLY      = "Respuesta de %s (Guild Muster Forever %s)",
+    PING_DONE       = "Ping terminado: respondieron %d personaje(s) con Guild Muster Forever.",
     PING_NOGUILD    = "No estás en una guild.",
 
     SEND_FAIL       = "No se pudo enviar a %s: %s",
@@ -317,7 +317,7 @@ local es = {
     CREATE_DONE     = "Grupo '%s' creado.",
     DELETE_DONE     = "'%s' borrado. Miembros y solicitudes reciben el aviso cuando estén conectados.",
     N_DELETED       = "El grupo '%s' fue borrado por %s.",
-    N_REQUEST       = "%s solicita unirse a '%s'. Abre Muster para responder.",
+    N_REQUEST       = "%s solicita unirse a '%s'. Abre Guild Muster Forever para responder.",
     N_LEFT          = "%s salió de '%s'. Sus datos se borraron.",
     N_APPROVED      = "Te aceptaron en '%s' (%s). Tus datos se mandaron.",
     N_REJECTED      = "Tu solicitud a '%s' fue rechazada por %s.",
@@ -334,7 +334,7 @@ local es = {
     ASSIGN_DONE     = "%s -> %s.",
     ASSIGN_UNSET    = "%s -> sin asignar.",
     ASSIGN_MISMATCH = "Colocado, pero %s no marcó %s entre sus roles.",
-    REFRESH_DONE    = "Actualización pedida a %d miembro(s). La verán la próxima vez que abran Muster.",
+    REFRESH_DONE    = "Actualización pedida a %d miembro(s). La verán la próxima vez que abran Guild Muster Forever.",
     OPEN_DONE       = "'%s' vuelve a aceptar solicitudes.",
     CLOSE_DONE      = "'%s' cerrado: no acepta nuevas solicitudes.",
 
@@ -358,7 +358,7 @@ local es = {
     UI_LEVEL_RACE_CLASS = "Nivel %d %s %s",
 
     UI_OPEN_HELP    = "Grupos de tu guild que aceptan solicitudes. Solicitar solo manda tu nombre; tu equipo va cuando un líder te acepta.",
-    UI_OPEN_EMPTY   = "No hay grupos abiertos ahora. Aparecen aquí cuando alguien de la guild con Muster crea uno (y está conectado).",
+    UI_OPEN_EMPTY   = "No hay grupos abiertos ahora. Aparecen aquí cuando alguien de la guild con Guild Muster Forever crea uno (y está conectado).",
     UI_REQUEST      = "Solicitar",
     UI_LEVEL_TIP    = "Tu nivel está por debajo del mínimo del grupo.",
     UI_OPEN_BOARD   = "Abrir",
@@ -388,7 +388,7 @@ local es = {
 
     UI_EDIT         = "Editar",
     UI_ASK_UPDATE   = "Pedir actualización",
-    UI_ASK_UPDATE_TIP = "Los miembros ven un aviso la próxima vez que abran Muster. No les salta nada.",
+    UI_ASK_UPDATE_TIP = "Los miembros ven un aviso la próxima vez que abran Guild Muster Forever. No les salta nada.",
     UI_CLOSE_GROUP  = "Cerrar grupo",
     UI_REOPEN       = "Reabrir",
     UI_ARCHIVE      = "Archivar",
@@ -433,7 +433,7 @@ local es = {
     UI_SAME         = "igual",
     UI_DIFFERENT    = "distinto",
     UI_VERIFY       = "Verificar",
-    UI_VERIFY_TIP   = "Pon a este jugador de objetivo (o estad en grupo, cerca) y pulsa Verificar: Muster lo inspecciona y lo compara con lo que mandó.",
+    UI_VERIFY_TIP   = "Pon a este jugador de objetivo (o estad en grupo, cerca) y pulsa Verificar: Guild Muster Forever lo inspecciona y lo compara con lo que mandó.",
     UI_VERIFY_NOUNIT = "Primero pon a %s de objetivo (o agrúpate con él).",
     UI_VERIFY_FAR   = "%s está demasiado lejos para inspeccionarlo.",
     UI_VERIFY_WAIT  = "Inspeccionando...",
@@ -465,7 +465,7 @@ local es = {
     UI_F_NOTE       = "Nota (opcional)",
     UI_F_MINLVL     = "Nivel mínimo (opcional)",
     UI_F_MINLVL_HELP = "Los de menor nivel no pueden solicitar",
-    UI_CREATE_HELP  = "El grupo se mostrará a los miembros de la guild que tengan el AddOn Muster.",
+    UI_CREATE_HELP  = "El grupo se mostrará a los miembros de la guild que tengan el AddOn Guild Muster Forever.",
     UI_CREATE_GO    = "Crear",
     UI_SAVE         = "Guardar",
     UI_ERR_NAME     = "Escribe un nombre.",
@@ -480,7 +480,7 @@ local es = {
 
     UI_TIP_REQUESTS = "%d solicitud(es) esperando",
     UI_TIP_UPDATE   = "Un líder te pidió actualizar tus datos",
-    UI_TIP_CLICK    = "Clic: abrir o cerrar Muster",
+    UI_TIP_CLICK    = "Clic: abrir o cerrar Guild Muster Forever",
     UI_TIP_DRAG     = "Arrastrar: mover este botón",
 
     SLOT = {

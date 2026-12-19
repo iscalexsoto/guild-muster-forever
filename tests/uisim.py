@@ -50,7 +50,7 @@ class Client:
         self.run(os.path.join(HERE, "wowstub.lua"))
         data = self.lua.table_from({
             "name": name, "locale": locale, "class": cls, "race": race, "level": level, "ilvl": ilvl,
-            "version": "1.1.4", "gear": self.lua.table_from(gear), "profs": self.lua.table_from(profs),
+            "version": "1.2.0", "gear": self.lua.table_from(gear), "profs": self.lua.table_from(profs),
         })
         data.route = lambda p, t, c, tg: world.route(self, p, t, c, tg)
         data.isGuild = lambda n: base(n) in world.guild
@@ -62,10 +62,10 @@ class Client:
         if os.environ.get("MUSTER_NO_TEMPLATES"):
             self.lua.execute("SIM.noTemplates = true")  # the plain-frame fallback
         self.ns = self.lua.table()
-        toc = open(os.path.join(ADDON, "Muster.toc"), encoding="utf-8").read().splitlines()
+        toc = open(os.path.join(ADDON, "GuildMusterForever.toc"), encoding="utf-8").read().splitlines()
         files = [ln.strip() for ln in toc if ln.strip() and not ln.startswith("#")]
         for rel in files:
-            self.run(os.path.join(ADDON, rel.replace("\\", "/")), "Muster", self.ns)
+            self.run(os.path.join(ADDON, rel.replace("\\", "/")), "GuildMusterForever", self.ns)
         listed = {os.path.normpath(f.replace("\\", "/")) for f in files}
         for root, dirs, names in os.walk(ADDON):
             dirs[:] = [d for d in dirs if d not in ("tests", ".git", "docs")]
@@ -73,7 +73,7 @@ class Client:
                 rel = os.path.normpath(os.path.relpath(os.path.join(root, n), ADDON))
                 if n.endswith(".lua") and rel not in listed and n != "Probe.lua":
                     raise RuntimeError("Lua file not in the TOC: " + rel)
-        self.G.SIM.fire("ADDON_LOADED", "Muster")
+        self.G.SIM.fire("ADDON_LOADED", "GuildMusterForever")
         self.L = self.ns.L
 
     def run(self, path, *args):
@@ -85,7 +85,7 @@ class Client:
 
     # ---- the player's hands
     def slash(self, text=""):
-        self.G.SlashCmdList.MUSTER(text)
+        self.G.SlashCmdList.GUILDMUSTER(text)
 
     def click(self, label, nth=1, mouse="LeftButton"):
         return self.G.SIM.click(label, nth, mouse)
@@ -111,7 +111,7 @@ class Client:
         return self.ns.UI.Main.views[name]
 
     def main_shown(self):
-        f = self.G.MusterMainFrame
+        f = self.G.GuildMusterMainFrame
         return f is not None and f.IsVisible(f)
 
     def cursor_over(self, frame):
@@ -123,17 +123,17 @@ class Client:
         self.G.SIM.snapshot()
         crop = None
         extra = 44 if frame is None else 0  # the main window's side tabs stick out on the right
-        frame = frame or self.G.MusterMainFrame
+        frame = frame or self.G.GuildMusterMainFrame
         if frame is not None:
             l, b, r, t = self.G.SIM.rect(frame)
             crop = (l - margin, b - margin, r + margin + extra, t + margin)
         return self.picture.render(name, crop)
 
     def managed(self):
-        return self.G.MusterCharDB.managed
+        return self.G.GuildMusterCharDB.managed
 
     def joined(self):
-        return self.G.MusterCharDB.joined
+        return self.G.GuildMusterCharDB.joined
 
 
 class World:
@@ -294,7 +294,7 @@ check(k.managed()[gid].members[LEADER] is not None, "leader is a member of his o
 check(k.managed()[gid].members[LEADER].profile is not None, "leader's own data is on the board")
 check(not any(e[1] == "WHISPER" and e[2] and e[2].split("-")[0].lower() == e[0].lower() for e in world.log),
       "nothing is whispered to oneself over the network (handled inside the AddOn)")
-tr = k.G.MusterDB.trace
+tr = k.G.GuildMusterDB.trace
 trace = [tr[i] for i in range(1, len(tr) + 1)]
 check(any("click [Add me]" in t for t in trace) and any("action request" in t for t in trace)
       and any("self R" in t for t in trace), "step log records the click, the request and the self message")
@@ -364,7 +364,7 @@ check(ly.joined()[gid].needsUpdate is None, "sending clears the note")
 print("== 6. member's view of the group (names and places, no gear)")
 ly.click("Ver")
 world.wait(2)
-r = ly.G.MusterCharDB and ly.ns.Groups.rosters[gid]
+r = ly.G.GuildMusterCharDB and ly.ns.Groups.rosters[gid]
 check(r is not None and len(r.members) == 3, "member got the list of 3 members")
 txt = ly.text()
 check(LEADER in txt and "Benediction" not in txt, "member view shows names but no gear")
@@ -431,7 +431,7 @@ check(th.joined()[gid] is None, "deleted for members")
 check(k.ns.UI.Main.current == "manage", "after delete the window goes back to I manage")
 
 print("== 10. minimap button and settings")
-mm = k.G.MusterMinimapButton
+mm = k.G.GuildMusterMinimapButton
 check(mm is not None and mm.IsVisible(mm), "minimap button shown")
 k.G.SIM.fireScript(mm, "OnClick", "LeftButton")
 check(not k.main_shown(), "minimap click closes the window")
@@ -441,12 +441,12 @@ k.G.SIM.fireScript(mm, "OnEnter")
 k.shot("12_minimap", frame=k.G.Minimap, margin=60)
 k.G.SIM.fireScript(mm, "OnLeave")
 k.click("I manage")
-before = k.G.MusterDB.minimap.hide
+before = k.G.GuildMusterDB.minimap.hide
 k.click("Minimap button")
 check(not mm.IsVisible(mm), "unticking 'Minimap button' hides it")
 k.click("Send my data by itself when my gear changes")
-check(k.G.MusterCharDB.auto is False or k.G.MusterCharDB.auto == 0 or not k.G.MusterCharDB.auto, "auto update can be turned off")
-k.G.Muster_OnAddonCompartmentClick()
+check(k.G.GuildMusterCharDB.auto is False or k.G.GuildMusterCharDB.auto == 0 or not k.G.GuildMusterCharDB.auto, "auto update can be turned off")
+k.G.GuildMuster_OnAddonCompartmentClick()
 check(not k.main_shown(), "AddOns menu entry toggles the window")
 k.slash("help")
 check(any("/muster status" in m for m in k.chat()), "/muster help lists the commands")
@@ -460,7 +460,7 @@ world.wait(15, 0.2)
 check(k.joined()[gid2].status == "member" and k.managed()[gid2].members[LEADER] is not None,
       "pending own request resolved after login")
 k.slash("note probando add me")
-check(any("NOTE probando add me" in k.G.MusterDB.trace[i] for i in range(1, len(k.G.MusterDB.trace) + 1)),
+check(any("NOTE probando add me" in k.G.GuildMusterDB.trace[i] for i in range(1, len(k.G.GuildMusterDB.trace) + 1)),
       "/muster note writes into the log")
 
 print("== 11. no Lua errors, nothing unknown used")

@@ -1,4 +1,4 @@
-package-as: Muster
+package-as: GuildMusterForever
 
 ignore:
   - .github

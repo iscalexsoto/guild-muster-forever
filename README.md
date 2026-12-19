@@ -1,4 +1,4 @@
-# Muster
+# Guild Muster Forever
 
 Guild groups for WoW Forever. A leader creates a group with a composition (for example 2 tanks,
 2 healers, 6 DPS). Guild members ask to join (only their name travels); once a leader or admin
@@ -7,19 +7,23 @@ professions to the group's leader and admins by hidden whisper. Managers place m
 tanks / healers / DPS. Assignments are symbolic and live only in the AddOn. Standalone: not
 part of the Adventurer's suite. Interface in English or Spanish, following the game's language.
 
-## Version 1.1.4
+## Version 1.2.0
+
+Renamed from "Muster" in 1.2.0 (the name was taken on CurseForge): folder `GuildMusterForever`,
+saved data `GuildMusterDB` / `GuildMusterCharDB`, message prefix `GuildMuster`. `/muster` still
+works, and so does `/guildmuster`. Groups saved by 1.1.x are not carried over.
 
 Open with `/muster`, the minimap button (drag it around the edge) or the game's AddOns menu.
-Muster's own icon (a guild banner with the tank, healer and DPS signs) is in `Media/Icon.tga`;
+Guild Muster Forever's own icon (a guild banner with the tank, healer and DPS signs) is in `Media/Icon.tga`;
 it shows in the AddOn list, on the minimap button and as the window's portrait.
 
 The window is built from the game's own pieces, like the Looking For Group window: portrait,
-metal frame and title bar ("Muster"), subtitle "Guild group manager" with the version in small
+metal frame and title bar ("Guild Muster Forever"), subtitle "Guild group manager" with the version in small
 print, red panel buttons, check boxes, input boxes, insets, and the three views as icon tabs
 on the right side (hover a tab for its name; a number on it counts requests, "!" means a
 leader asked for your data). Roles use the group finder's art: the round role icons with a
 check box when you pick your roles, small role icons on the board, columns, rows and cards.
-If the game ever lacks one of these templates or icons, Muster draws its own plain version.
+If the game ever lacks one of these templates or icons, Guild Muster Forever draws its own plain version.
 
 - **Open groups**: groups of the guild that take requests. "Ask to join" picks the roles you
   play and sends only your name.
@@ -37,7 +41,7 @@ If the game ever lacks one of these templates or icons, Muster draws its own pla
   Archive / Restore, Delete (leader only), Add me (join your own group).
 - **Member sheet**: 17 items with icons, names in quality colour and item level (hover for the
   game's tooltip, shift-click to link), professions, roles, place buttons. **Verify**: target
-  the player (or be grouped with them, close by), Muster inspects them and marks each item
+  the player (or be grouped with them, close by), Guild Muster Forever inspects them and marks each item
   as same / different.
 - Footer: automatic sending when gear changes (on by default, never in combat), show the
   minimap button.
@@ -51,9 +55,9 @@ Commands left for checks: `/muster help`, `status`, `me`, `ping`, `minimap`, `re
 
 ## Step log
 
-Muster writes every click, view change, group action, hidden message (in, out, to oneself)
-and Lua error to `MusterDB.trace` (last 4000 lines). The game writes it to
-`WTF\Account\<ACCOUNT>\SavedVariables\Muster.lua` on logout, exit or `/reload`.
+Guild Muster Forever writes every click, view change, group action, hidden message (in, out, to oneself)
+and Lua error to `GuildMusterDB.trace` (last 4000 lines). The game writes it to
+`WTF\Account\<ACCOUNT>\SavedVariables\GuildMusterForever.lua` on logout, exit or `/reload`.
 `/muster note text` adds a marker line; `/muster clearlog` empties it.
 
 Messages to oneself (a leader joining their own group) never go over the network: they are
@@ -61,7 +65,7 @@ handled inside the AddOn (1.0.1).
 
 ## How data travels
 
-Addon messages (`C_ChatInfo.SendAddonMessage`, prefix `Muster`), never visible in chat.
+Addon messages (`C_ChatInfo.SendAddonMessage`, prefix `GuildMuster`), never visible in chat.
 Each piece is `1~K~ID~i~n~data` (protocol, kind, message id, piece, total), at most 255
 characters. A queue respects the documented allowance (10 messages, then 1 per second) and
 waits while the game blocks addon messages (boss encounter, Mythic+, PvP match). Messages from
@@ -75,15 +79,14 @@ of `Groups.lua`.
 Profile text: `c=CLASS;r=RACE;l=level;i=avg ilvl;p=skillId.rank.max,...;g<slot>=item string`,
 sent as `q=groupId;o=roles;` + profile. 17 slots: no shirt, no tabard, no talents.
 
-Saved data: `MusterDB` (account: window position, minimap button, log switch) and
-`MusterCharDB` (per character: groups managed with members' data, groups seen, groups joined,
+Saved data: `GuildMusterDB` (account: window position, minimap button, log switch) and
+`GuildMusterCharDB` (per character: groups managed with members' data, groups seen, groups joined,
 outbox, auto switch).
 
 ## Install
 
-Copy the `Muster` folder into `World of Warcraft\_forever_\Interface\AddOns` and enable it in
-the AddOns list at character select. `Probe.lua`, if present from 0.0.x, is not loaded and
-can be deleted.
+Copy the `GuildMusterForever` folder into `World of Warcraft\_forever_\Interface\AddOns` and enable it in
+the AddOns list at character select.
 
 ## Tests
 

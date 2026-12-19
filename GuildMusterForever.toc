@@ -1,17 +1,17 @@
 ## Interface: 16001
-## Title: Muster
+## Title: Guild Muster Forever
 ## Notes: Guild groups: leaders see the gear of the members they accept.
 ## Notes-esES: Grupos de la guild: los líderes ven el equipo de quien aceptan.
 ## Notes-esMX: Grupos de la guild: los líderes ven el equipo de quien aceptan.
 ## Author: Alejandro
-## Version: 1.1.4
+## Version: 1.2.0
 ## X-Curse-Project-ID: 1885652
-## SavedVariables: MusterDB
-## SavedVariablesPerCharacter: MusterCharDB
-## IconTexture: Interface\AddOns\Muster\Media\Icon
-## AddonCompartmentFunc: Muster_OnAddonCompartmentClick
-## AddonCompartmentFuncOnEnter: Muster_OnAddonCompartmentEnter
-## AddonCompartmentFuncOnLeave: Muster_OnAddonCompartmentLeave
+## SavedVariables: GuildMusterDB
+## SavedVariablesPerCharacter: GuildMusterCharDB
+## IconTexture: Interface\AddOns\GuildMusterForever\Media\Icon
+## AddonCompartmentFunc: GuildMuster_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: GuildMuster_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: GuildMuster_OnAddonCompartmentLeave
 
 Locales.lua
 Core.lua

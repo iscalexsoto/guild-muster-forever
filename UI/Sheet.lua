@@ -1,4 +1,4 @@
--- Muster: one member's sheet, for managers: who they are, their professions and the 17 items
+-- Guild Muster Forever: one member's sheet, for managers: who they are, their professions and the 17 items
 -- they sent. "Verify" compares the sheet with what the game shows when inspecting them.
 local _, NS = ...
 local L, UI, Groups, Profile = NS.L, NS.UI, NS.Groups, NS.Profile

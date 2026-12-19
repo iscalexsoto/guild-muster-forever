@@ -1,4 +1,4 @@
--- Muster: a day picker (a month calendar) and a time picker (hour and minutes). Both only
+-- Guild Muster Forever: a day picker (a month calendar) and a time picker (hour and minutes). Both only
 -- write text: the caller decides where it goes. Nothing here is saved as a date.
 local _, NS = ...
 local L, UI = NS.L, NS.UI

@@ -1,4 +1,4 @@
--- Muster: reads this character's own data (the "ficha") and turns it into short text and back.
+-- Guild Muster Forever: reads this character's own data (the "ficha") and turns it into short text and back.
 -- Only numbers travel: item id, enchant, gems, suffix... The receiver rebuilds the item from them.
 local _, NS = ...
 local L = NS.L

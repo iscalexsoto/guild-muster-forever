@@ -1,4 +1,4 @@
--- Muster: create a group or edit one (name, composition, date, note, minimum level).
+-- Guild Muster Forever: create a group or edit one (name, composition, date, note, minimum level).
 local _, NS = ...
 local L, UI, Groups = NS.L, NS.UI, NS.Groups
 local C = UI.COLORS

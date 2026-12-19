@@ -1,4 +1,4 @@
--- Muster: the main window. Three tabs (open groups, my groups, groups I manage) and the
+-- Guild Muster Forever: the main window. Three tabs (open groups, my groups, groups I manage) and the
 -- detail views that open inside it (create/edit, group board, member sheet, member's view).
 local _, NS = ...
 local L, UI, Groups, Comm = NS.L, NS.UI, NS.Groups, NS.Comm
@@ -6,7 +6,7 @@ local C = UI.COLORS
 
 -- The content area keeps the size it had (800 x 438) inside the game's frame.
 local W, H = 826, 540
-local ICON = "Interface\\AddOns\\Muster\\Media\\Icon"
+local ICON = "Interface\\AddOns\\GuildMusterForever\\Media\\Icon"
 local TABS = {
     { "open", "TAB_OPEN", "Interface\\ICONS\\INV_SideTab_GroupBrowsing_c60" },
     { "mine", "TAB_MINE", "Interface\\ICONS\\INV_SideTab_GroupFinder_c60" },
@@ -90,7 +90,7 @@ end
 
 local function Build()
     local blizz
-    frame, blizz = UI.Make("Frame", UIParent, "ButtonFrameTemplate", "MusterMainFrame")
+    frame, blizz = UI.Make("Frame", UIParent, "ButtonFrameTemplate", "GuildMusterMainFrame")
     Main.blizz = blizz
     frame:SetFrameStrata("HIGH")
     frame:SetToplevel(true)
@@ -99,8 +99,8 @@ local function Build()
     frame:SetClampedToScreen(true)
     frame:EnableMouse(true)
     frame:Hide()
-    _G.MusterMainFrame = frame
-    if UISpecialFrames then table.insert(UISpecialFrames, "MusterMainFrame") end
+    _G.GuildMusterMainFrame = frame
+    if UISpecialFrames then table.insert(UISpecialFrames, "GuildMusterMainFrame") end
 
     local pos = NS.db.pos
     if pos then
@@ -111,8 +111,8 @@ local function Build()
 
     local inset
     if blizz then
-        if frame.SetTitle then frame:SetTitle("Muster")
-        elseif frame.TitleContainer then frame.TitleContainer.TitleText:SetText("Muster") end
+        if frame.SetTitle then frame:SetTitle("Guild Muster Forever")
+        elseif frame.TitleContainer then frame.TitleContainer.TitleText:SetText("Guild Muster Forever") end
         if frame.SetPortraitToAsset then frame:SetPortraitToAsset(ICON) end
         -- the close button asks first; returning false keeps it from calling HideUIPanel
         frame.onCloseCallback = function() Close() return false end
@@ -124,7 +124,7 @@ local function Build()
         UI.Border(frame)
         local title = UI.Text(frame, 13, C.gold, "CENTER")
         title:SetPoint("TOP", frame, "TOP", 0, -6)
-        title:SetText("Muster")
+        title:SetText("Guild Muster Forever")
         local portrait = frame:CreateTexture(nil, "ARTWORK")
         portrait:SetTexture(ICON)
         portrait:SetSize(48, 48)
@@ -137,7 +137,7 @@ local function Build()
     end
     Main.inset = inset
 
-    -- Under the title: what Muster is, and its version in small print.
+    -- Under the title: what Guild Muster Forever is, and its version in small print.
     local sub = UI.Text(frame, 14, C.text)
     sub:SetPoint("TOPLEFT", frame, "TOPLEFT", 66, -33)
     sub:SetText(L.UI_SUBTITLE)

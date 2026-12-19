@@ -1,4 +1,4 @@
--- Muster: building blocks for the windows (panels, buttons, text, boxes, lists, role icons).
+-- Guild Muster Forever: building blocks for the windows (panels, buttons, text, boxes, lists, role icons).
 -- They use the game's own templates (the same red buttons, check boxes, input boxes, insets
 -- and dialog borders as Blizzard's windows) and fall back to plain frames if a template is
 -- missing, so a change in the game can't leave the AddOn without a window.
@@ -390,7 +390,7 @@ local menu
 function UI.Menu(owner, items)
     if not menu then
         local blizz
-        menu, blizz = Make("Frame", UIParent, "TooltipBackdropTemplate", "MusterMenu")
+        menu, blizz = Make("Frame", UIParent, "TooltipBackdropTemplate", "GuildMusterMenu")
         menu:SetFrameStrata("TOOLTIP")
         if not blizz then
             menu.bg = UI.Fill(menu, C.panel)

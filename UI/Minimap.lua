@@ -1,4 +1,4 @@
--- Muster: round button on the minimap edge (drag to move it, can be hidden) and the entry in
+-- Guild Muster Forever: round button on the minimap edge (drag to move it, can be hidden) and the entry in
 -- the game's AddOns menu.
 local _, NS = ...
 local L, UI, Groups = NS.L, NS.UI, NS.Groups
@@ -17,7 +17,7 @@ end
 
 local function Tooltip(owner, anchor)
     GameTooltip:SetOwner(owner, anchor or "ANCHOR_LEFT")
-    GameTooltip:AddLine("Muster", 1, 0.82, 0.3)
+    GameTooltip:AddLine("Guild Muster Forever", 1, 0.82, 0.3)
     local pending = Groups.PendingRequests()
     local notes = #Groups.UpdateRequests()
     if pending > 0 then GameTooltip:AddLine(L.UI_TIP_REQUESTS:format(pending), 1, 0.6, 0.2) end
@@ -29,7 +29,7 @@ end
 Mini.Tooltip = Tooltip
 
 local function Build()
-    button = CreateFrame("Button", "MusterMinimapButton", Minimap)
+    button = CreateFrame("Button", "GuildMusterMinimapButton", Minimap)
     button:SetSize(31, 31)
     button:SetFrameStrata("MEDIUM")
     button:SetFrameLevel(8)
@@ -41,7 +41,7 @@ local function Build()
     bg:SetSize(20, 20)
     bg:SetPoint("TOPLEFT", button, "TOPLEFT", 7, -5)
     local icon = button:CreateTexture(nil, "ARTWORK")
-    icon:SetTexture("Interface\\AddOns\\Muster\\Media\\Icon")
+    icon:SetTexture("Interface\\AddOns\\GuildMusterForever\\Media\\Icon")
     icon:SetSize(17, 17)
     icon:SetPoint("TOPLEFT", button, "TOPLEFT", 7, -6)
     icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
@@ -93,9 +93,9 @@ NS.On("PLAYER_LOGIN", function() Mini.Update() end)
 Groups.OnChange(function() if button and button:IsShown() then Mini.Update() end end)
 
 -- The game's AddOns menu (the TOC names these functions).
-function Muster_OnAddonCompartmentClick()
+function GuildMuster_OnAddonCompartmentClick()
     NS.Trace("click AddOns menu entry")
     Main.Toggle()
 end
-function Muster_OnAddonCompartmentEnter(_, frame) Tooltip(frame, "ANCHOR_LEFT") end
-function Muster_OnAddonCompartmentLeave() GameTooltip:Hide() end
+function GuildMuster_OnAddonCompartmentEnter(_, frame) Tooltip(frame, "ANCHOR_LEFT") end
+function GuildMuster_OnAddonCompartmentLeave() GameTooltip:Hide() end

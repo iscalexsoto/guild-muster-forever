@@ -1,4 +1,4 @@
--- mgame.lua: the parts of WoW Forever that Muster reads, for one pretend player.
+-- mgame.lua: the parts of WoW Forever that Guild Muster Forever reads, for one pretend player.
 -- `client` comes from Python: name, locale, class, race, level, ilvl, gear, profs, and
 -- functions route(prefix, text, channel, target), roster(), isGuild(name).
 local client = ...

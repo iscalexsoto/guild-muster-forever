@@ -1,4 +1,4 @@
--- templates.lua: the game's templates that Muster uses, close enough to see the layout in a
+-- templates.lua: the game's templates that Guild Muster Forever uses, close enough to see the layout in a
 -- picture: same sizes, anchors and child keys as Blizzard_SharedXML (Forever 440c243e), with
 -- simple art drawn by render.py. Loaded after mgame.lua.
 local FONT = STANDARD_TEXT_FONT
