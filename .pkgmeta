@@ -1,0 +1,6 @@
+package-as: Muster
+
+ignore:
+  - tests
+  - docs
+  - .gitignore

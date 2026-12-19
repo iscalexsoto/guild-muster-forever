@@ -1,0 +1,28 @@
+## Interface: 16001
+## Title: Muster
+## Notes: Guild groups: leaders see the gear of the members they accept.
+## Notes-esES: Grupos de la guild: los líderes ven el equipo de quien aceptan.
+## Notes-esMX: Grupos de la guild: los líderes ven el equipo de quien aceptan.
+## Author: Alejandro
+## Version: 1.1.3
+## SavedVariables: MusterDB
+## SavedVariablesPerCharacter: MusterCharDB
+## IconTexture: Interface\Icons\INV_Misc_GroupNeedMore
+## AddonCompartmentFunc: Muster_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: Muster_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: Muster_OnAddonCompartmentLeave
+
+Locales.lua
+Core.lua
+Comm.lua
+Profile.lua
+Groups.lua
+UI\Skin.lua
+UI\Picker.lua
+UI\Main.lua
+UI\Board.lua
+UI\Sheet.lua
+UI\Create.lua
+UI\Roster.lua
+UI\Minimap.lua
+Commands.lua
