@@ -7,9 +7,11 @@ professions to the group's leader and admins by hidden whisper. Managers place m
 tanks / healers / DPS. Assignments are symbolic and live only in the AddOn. Standalone: not
 part of the Adventurer's suite. Interface in English or Spanish, following the game's language.
 
-## Version 1.1.3
+## Version 1.1.4
 
 Open with `/muster`, the minimap button (drag it around the edge) or the game's AddOns menu.
+Muster's own icon (a guild banner with the tank, healer and DPS signs) is in `Media/Icon.tga`;
+it shows in the AddOn list, on the minimap button and as the window's portrait.
 
 The window is built from the game's own pieces, like the Looking For Group window: portrait,
 metal frame and title bar ("Muster"), subtitle "Guild group manager" with the version in small

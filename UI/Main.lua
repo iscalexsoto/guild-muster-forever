@@ -6,7 +6,7 @@ local C = UI.COLORS
 
 -- The content area keeps the size it had (800 x 438) inside the game's frame.
 local W, H = 826, 540
-local ICON = "Interface\\Icons\\INV_Misc_GroupNeedMore"
+local ICON = "Interface\\AddOns\\Muster\\Media\\Icon"
 local TABS = {
     { "open", "TAB_OPEN", "Interface\\ICONS\\INV_SideTab_GroupBrowsing_c60" },
     { "mine", "TAB_MINE", "Interface\\ICONS\\INV_SideTab_GroupFinder_c60" },

@@ -4,10 +4,10 @@
 ## Notes-esES: Grupos de la guild: los líderes ven el equipo de quien aceptan.
 ## Notes-esMX: Grupos de la guild: los líderes ven el equipo de quien aceptan.
 ## Author: Alejandro
-## Version: 1.1.3
+## Version: 1.1.4
 ## SavedVariables: MusterDB
 ## SavedVariablesPerCharacter: MusterCharDB
-## IconTexture: Interface\Icons\INV_Misc_GroupNeedMore
+## IconTexture: Interface\AddOns\Muster\Media\Icon
 ## AddonCompartmentFunc: Muster_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: Muster_OnAddonCompartmentEnter
 ## AddonCompartmentFuncOnLeave: Muster_OnAddonCompartmentLeave

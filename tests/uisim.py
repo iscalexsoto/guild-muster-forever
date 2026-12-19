@@ -50,7 +50,7 @@ class Client:
         self.run(os.path.join(HERE, "wowstub.lua"))
         data = self.lua.table_from({
             "name": name, "locale": locale, "class": cls, "race": race, "level": level, "ilvl": ilvl,
-            "version": "1.1.3", "gear": self.lua.table_from(gear), "profs": self.lua.table_from(profs),
+            "version": "1.1.4", "gear": self.lua.table_from(gear), "profs": self.lua.table_from(profs),
         })
         data.route = lambda p, t, c, tg: world.route(self, p, t, c, tg)
         data.isGuild = lambda n: base(n) in world.guild
