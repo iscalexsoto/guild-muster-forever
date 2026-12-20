@@ -7,7 +7,11 @@ professions to the group's leader and admins by hidden whisper. Managers place m
 tanks / healers / DPS. Assignments are symbolic and live only in the AddOn. Standalone: not
 part of the Adventurer's suite. Interface in English or Spanish, following the game's language.
 
-## Version 1.2.0
+## Version 1.2.1
+
+1.2.1: a guild can mix characters from several realms. Names now travel with their realm
+("Luxhell-Khan"), so groups, requests and data reach guildmates of another realm (1.2.0 dropped
+them). Everyone must update to 1.2.1. The chat prefix no longer reads "Guild Guild Muster Forever Forever".
 
 Renamed from "Muster" in 1.2.0 (the name was taken on CurseForge): folder `GuildMusterForever`,
 saved data `GuildMusterDB` / `GuildMusterCharDB`, message prefix `GuildMuster`. `/muster` still

@@ -254,8 +254,14 @@ local function FindUnit(name)
     for i = 1, 40 do units[#units + 1] = "raid" .. i end
     for _, unit in ipairs(units) do
         if UnitExists(unit) and UnitIsPlayer(unit) then
-            local uname = NS.Try(UnitName, unit)
-            if type(uname) == "string" and not NS.IsSecret(uname) and NS.SameName(uname, name) then return unit end
+            local uname, urealm = NS.Try(UnitName, unit)
+            if type(uname) == "string" and not NS.IsSecret(uname) then
+                -- UnitName gives the realm apart, and only for characters of another realm
+                if type(urealm) == "string" and urealm ~= "" and not NS.IsSecret(urealm) then
+                    uname = uname .. "-" .. urealm
+                end
+                if NS.SameName(uname, name) then return unit end
+            end
         end
     end
 end

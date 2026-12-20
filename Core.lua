@@ -7,7 +7,7 @@ NS.VERSION = (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetada
 
 function NS.Print(fmt, ...)
     local text = select("#", ...) > 0 and fmt:format(...) or fmt
-    DEFAULT_CHAT_FRAME:AddMessage("|cff8fb8ffGuild Guild Muster Forever Forever|r: " .. text)
+    DEFAULT_CHAT_FRAME:AddMessage("|cff8fb8ffGuild Muster Forever|r: " .. text)
 end
 
 -- True when the value is one of the game's hidden ("secret") values.
@@ -52,44 +52,47 @@ function NS.Try(fn, ...)
     return unpack(results, 2)
 end
 
--- "Name-Realm" or "Name Realm" -> "Name" when the realm is ours; other realms are kept.
--- WoW Forever hands hidden messages over as "Kandros Blackcliff" (name, space, realm), so
--- the realm has to come off before comparing names (found in game, 1.0.1).
-local function OwnRealms()
-    local out = {}
-    for _, fn in ipairs({ GetRealmName, GetNormalizedRealmName }) do
+-- Names. WoW Forever hands hidden messages over as "Kandros Blackcliff" (name, space, realm),
+-- the guild roster says "Kandros-Blackcliff", and a guild can mix characters from several
+-- realms. Inside the AddOn a name is "Name" for our own realm and "Name-Realm" for any
+-- other (realm without spaces, the form a whisper needs). On the wire every name carries its
+-- realm, so the receiver can tell "Luxhell" of Khan from a "Luxhell" of its own realm (1.2.1).
+local function Squash(realm) return (realm:gsub("[%s%-]", "")) end
+
+local function OwnRealm()
+    for _, fn in ipairs({ GetNormalizedRealmName, GetRealmName }) do
         local realm = type(fn) == "function" and NS.Try(fn)
-        if type(realm) == "string" and realm ~= "" and not NS.IsSecret(realm) then
-            out[#out + 1] = realm:lower()
-            out[#out + 1] = realm:gsub("[%s%-']", ""):lower()
-        end
+        if type(realm) == "string" and realm ~= "" and not NS.IsSecret(realm) then return Squash(realm) end
     end
-    return out
+    return nil
 end
 
-local function StripRealm(name)
-    local lower = name:lower()
-    for _, realm in ipairs(OwnRealms()) do
-        for _, sep in ipairs({ "-", " " }) do
-            local tail = sep .. realm
-            if #lower > #tail and lower:sub(-#tail) == tail then
-                return name:sub(1, #name - #tail)
-            end
-        end
-    end
-    return name
+-- "Name-Realm", "Name Realm" or "Name" -> name, realm (nil when none is given).
+local function Split(name)
+    local n, r = name:match("^([^%-%s]+)[%-%s]+(.+)$")
+    if n then return n, Squash(r) end
+    return name, nil
 end
 
 function NS.ShortName(name)
-    if type(name) ~= "string" or NS.IsSecret(name) then return name end
-    local short = StripRealm(name)
-    if short ~= name then return short end
-    if Ambiguate then
-        local amb = NS.Try(Ambiguate, name, "none")
-        if type(amb) == "string" then return StripRealm(amb) end
-    end
-    return name
+    if type(name) ~= "string" or NS.IsSecret(name) or name == "" then return name end
+    local n, r = Split(name)
+    if not r then return n end
+    local own = OwnRealm()
+    if own and r:gsub("'", ""):lower() == own:gsub("'", ""):lower() then return n end
+    return n .. "-" .. r
 end
+
+-- The form that travels: always "Name-Realm".
+function NS.WireName(name)
+    if type(name) ~= "string" or name == "" or NS.IsSecret(name) then return name end
+    local n, r = Split(name)
+    r = r or OwnRealm()
+    return r and (n .. "-" .. r) or n
+end
+
+function NS.EscName(name) return NS.Esc(NS.WireName(name or "")) end
+function NS.UnescName(text) return NS.ShortName(NS.Unesc(text or "")) end
 
 function NS.PlayerName()
     return (UnitName("player"))

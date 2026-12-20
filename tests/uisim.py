@@ -15,6 +15,21 @@ from lupa.lua51 import LuaRuntime  # noqa: E402
 ADDON = os.path.abspath(sys.argv[1])
 render.OUT = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else os.path.join(HERE, "out")
 REALM = "Blackcliff"  # roster: "Name-Blackcliff"; hidden messages come from "Name Blackcliff" (as in the game)
+# A guild can mix realms (found in game, 1.2.1): Lyra plays on another realm of the same guild.
+REALM_OF = {"Lyra": "Khan"}
+
+
+def realm(n):
+    return REALM_OF.get(n, REALM)
+
+
+def parse(name, home):
+    """"Name-Realm", "Name Realm" or "Name" (on the home realm) -> (name, realm)"""
+    for sep in ("-", " "):
+        if sep in name:
+            n, r = name.split(sep, 1)
+            return n, r.replace(" ", "")
+    return name, home
 
 GEAR_WARRIOR = {1: "19003::::::::50", 2: "18404::::::::50", 3: "19695::::::-19:1234567:50",
                 5: "16966:1891:::::::50", 7: "16962::::::::50", 8: "16965::::::::50",
@@ -50,10 +65,11 @@ class Client:
         self.run(os.path.join(HERE, "wowstub.lua"))
         data = self.lua.table_from({
             "name": name, "locale": locale, "class": cls, "race": race, "level": level, "ilvl": ilvl,
-            "version": "1.2.0", "gear": self.lua.table_from(gear), "profs": self.lua.table_from(profs),
+            "version": "1.2.1", "gear": self.lua.table_from(gear), "profs": self.lua.table_from(profs),
         })
         data.route = lambda p, t, c, tg: world.route(self, p, t, c, tg)
-        data.isGuild = lambda n: base(n) in world.guild
+        data.realm = realm(name)
+        data.isGuild = lambda n: parse(n, realm(name)) in [(g, realm(g)) for g in world.guild]
         data.rosterCount = lambda: len(world.guild)
         data.rosterInfo = lambda i: world.roster_info(i)
         self.data = data
@@ -151,7 +167,7 @@ class World:
 
     def roster_info(self, i):
         n = self.guild[i - 1]
-        return (n + "-" + REALM, "Member", 1, 50, "Warrior", "Zone", "", "", n in self.online)
+        return (n + "-" + realm(n), "Member", 1, 50, "Warrior", "Zone", "", "", n in self.online)
 
     def login(self, c):
         self.online.add(c.name)
@@ -165,17 +181,17 @@ class World:
         if channel == "GUILD":
             dests = [n for n in self.guild if n in self.online]
         elif channel == "WHISPER":
-            if target.endswith(" " + REALM):
+            if " " in target:
                 return 12  # the game does not know "Name Realm" as a whisper target
-            t = base(target)
-            match = [n for n in self.online if n.lower() == t.lower()]
+            t, r = parse(target, realm(sender.name))
+            match = [n for n in self.online if n.lower() == t.lower() and realm(n).lower() == r.lower()]
             if not match:
                 return 12
             dests = match
         else:
             return 4
         for d in dests:
-            self.inflight.append((d, prefix, text, channel, sender.name + " " + REALM))
+            self.inflight.append((d, prefix, text, channel, sender.name + " " + realm(sender.name)))
         return 0
 
     def step(self, dt=0.1):
@@ -194,6 +210,7 @@ class World:
 
 # ------------------------------------------------------------------------------------------
 LEADER, HEALER, MIRA, THORN = "Kandros", "Lyra", "Mira", "Thorn"
+HEALER_K = HEALER + "-" + REALM_OF[HEALER]  # how players of Blackcliff see her
 world = World([LEADER, HEALER, MIRA, THORN, "Nobody"])
 k = world.add(LEADER, "enUS", "WARRIOR", "Tauren", 50, 44, GEAR_WARRIOR, {164: 206, 186: 229, 185: 245})
 ly = world.add(HEALER, "esMX", "PRIEST", "NightElf", 60, 71, GEAR_PRIEST, {197: 300, 333: 280})
@@ -270,7 +287,7 @@ mi.click("Ask to join")
 mi.click("DPS")
 mi.click("Send request")
 world.wait(3)
-check(HEALER in [n for n in k.managed()[gid].requests.keys()], "leader got Lyra's request")
+check(HEALER_K in [n for n in k.managed()[gid].requests.keys()], "leader got Lyra's request")
 check(any("asks to join" in m for m in k.chat()), "leader gets one chat line about the request")
 check("Requests: 2" in k.text(), "board shows the two requests")
 check(not any("F" == e[3].split("~")[1] for e in world.log if len(e[3].split("~")) > 2 and e[0] == HEALER),
@@ -280,7 +297,7 @@ k.click("Accept")   # first chip (Lyra, sorted)
 k.click("Accept")   # Mira
 world.wait(4)
 g = k.managed()[gid]
-check(g.members[HEALER] is not None and g.members[HEALER].profile is not None, "Lyra approved and her data arrived")
+check(g.members[HEALER_K] is not None and g.members[HEALER_K].profile is not None, "Lyra approved and her data arrived")
 check(g.members[MIRA] is not None and g.members[MIRA].profile is not None, "Mira approved and her data arrived")
 check(ly.joined()[gid].status == "member" and ly.joined()[gid].sentOk is not None, "Lyra sees she is in and data was received")
 
@@ -312,13 +329,13 @@ def card_of(client, name):
     return None
 
 
-card = card_of(k, HEALER)
+card = card_of(k, HEALER_K)
 check(card is not None, "Lyra's card is on the board")
 k.cursor_over(cols[2])  # Healers column
 k.G.SIM.fireScript(card, "OnDragStart")
 k.G.SIM.advance(0.1)
 k.G.SIM.fireScript(card, "OnDragStop")
-check(k.managed()[gid].members[HEALER].slot == "H", "dragging Lyra onto Healers places her")
+check(k.managed()[gid].members[HEALER_K].slot == "H", "dragging Lyra onto Healers places her")
 k.G.SIM.fireScript(card_of(k, LEADER), "OnClick", "RightButton")
 k.click("Move to Tanks")
 check(k.managed()[gid].members[LEADER].slot == "T", "right-click menu places the leader as tank")
@@ -332,7 +349,7 @@ k.G.SIM.advance(0.3)
 k.shot("06_board")
 
 print("== 4. member sheet, item tooltip, verify by inspect")
-k.G.SIM.fireScript(card_of(k, HEALER), "OnClick", "LeftButton")
+k.G.SIM.fireScript(card_of(k, HEALER_K), "OnClick", "LeftButton")
 check(k.ns.UI.Main.current == "sheet", "clicking a card opens the sheet")
 txt = k.text()
 check("Benediction" in txt and "Halo of Transcendence" in txt, "sheet lists Lyra's items by name")
@@ -341,6 +358,7 @@ check("Tailoring 300/300" in txt and "Enchanting 280/300" in txt, "sheet shows p
 k.shot("07_sheet")
 check("Target Lyra" in (k.click("Verify") and k.text()), "verify without target asks to target")
 k.data.target = HEALER
+k.data.targetRealm = REALM_OF[HEALER]
 k.data.targetGear = k.lua.table_from({1: 16921, 2: 18814, 5: 16923, 11: 19140, 13: 19950, 16: 19019})
 k.click("Verify")
 world.wait(1)
@@ -377,7 +395,7 @@ k.click("Make admin")  # confirm dialog button
 world.wait(8)
 check(mi.managed()[gid] is not None, "Mira has the group under I manage")
 mg = mi.managed()[gid]
-check(mg.members[HEALER] is not None and mg.members[HEALER].profile is not None, "Mira got Lyra's data from the leader")
+check(mg.members[HEALER_K] is not None and mg.members[HEALER_K].profile is not None, "Mira got Lyra's data from the leader")
 check(any("now an admin" in m for m in mi.chat()), "Mira is told she is an admin")
 check(mg.members[MIRA].profile is not None, "the new admin also has her own data on her board")
 mi.click("I manage")
@@ -411,8 +429,8 @@ ly.click("Volver")
 ly.click("Salir")
 ly.click("Salir", 2) if ly.has_button("Salir") else None
 world.wait(4)
-check(HEALER not in [n for n in k.managed()[gid].members.keys()], "Lyra left: gone from leader")
-check(HEALER not in [n for n in mi.managed()[gid].members.keys()], "Lyra left: gone from admin")
+check(HEALER_K not in [n for n in k.managed()[gid].members.keys()], "Lyra left: gone from leader")
+check(HEALER_K not in [n for n in mi.managed()[gid].members.keys()], "Lyra left: gone from admin")
 k.click("Close group")
 world.wait(4)
 check(k.managed()[gid].status == "c", "group closed")

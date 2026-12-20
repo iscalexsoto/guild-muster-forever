@@ -122,13 +122,13 @@ end
 
 local function NameList(tbl)
     local out = {}
-    for _, name in ipairs(SortedKeys(tbl)) do out[#out + 1] = NS.Esc(name) end
+    for _, name in ipairs(SortedKeys(tbl)) do out[#out + 1] = NS.EscName(name) end
     return table.concat(out, ",")
 end
 
 local function ParseNames(text)
     local out = {}
-    for part in (text or ""):gmatch("[^,]+") do out[NS.Unesc(part)] = true end
+    for part in (text or ""):gmatch("[^,]+") do out[NS.UnescName(part)] = true end
     return out
 end
 
@@ -183,7 +183,7 @@ local function Summary(id)
     local g = Char().managed[id]
     local f = Groups.Filled(g)
     return table.concat({
-        "i=" .. id, "n=" .. NS.Esc(g.name), "L=" .. NS.Esc(g.leader), "a=" .. NameList(g.admins),
+        "i=" .. id, "n=" .. NS.Esc(g.name), "L=" .. NS.EscName(g.leader), "a=" .. NameList(g.admins),
         "c=" .. g.t .. "." .. g.h .. "." .. g.d, "f=" .. f.T .. "." .. f.H .. "." .. f.D,
         "m=" .. Count(g.members), "s=" .. g.status, "t=" .. g.created,
         "w=" .. NS.Esc(g.when or ""), "x=" .. NS.Esc(g.note or ""), "v=" .. (g.minlvl or 0),
@@ -195,12 +195,12 @@ local function Snapshot(id)
     local members, requests = {}, {}
     for _, name in ipairs(SortedKeys(g.members)) do
         local m = g.members[name]
-        members[#members + 1] = NS.Esc(name) .. "." .. (m.roles or "") .. "." .. (m.slot or "") .. "." .. (m.joined or 0)
+        members[#members + 1] = NS.EscName(name) .. "." .. (m.roles or "") .. "." .. (m.slot or "") .. "." .. (m.joined or 0)
     end
     for _, name in ipairs(SortedKeys(g.requests)) do
-        requests[#requests + 1] = NS.Esc(name) .. "." .. (g.requests[name] or 0)
+        requests[#requests + 1] = NS.EscName(name) .. "." .. (g.requests[name] or 0)
     end
-    return Summary(id) .. ";r=" .. (g.rev or 0) .. ";e=" .. NS.Esc(g.editor or "")
+    return Summary(id) .. ";r=" .. (g.rev or 0) .. ";e=" .. NS.EscName(g.editor or "")
         .. ";M=" .. table.concat(members, ",") .. ";Q=" .. table.concat(requests, ",")
 end
 
@@ -347,7 +347,7 @@ function Groups.SetAdmin(id, name, on)
             if not gg then return end
             for member, m in pairs(gg.members) do
                 if m.profile then
-                    Comm.SendTo(key, "Z", "q=" .. id .. ";u=" .. NS.Esc(member) .. ";k=" .. (m.updated or 0)
+                    Comm.SendTo(key, "Z", "q=" .. id .. ";u=" .. NS.EscName(member) .. ";k=" .. (m.updated or 0)
                         .. ";" .. m.profile)
                 end
             end
@@ -547,7 +547,7 @@ Comm.On("G", function(sender, data)
     if not f.i then return end
     Comm.Flush(sender)
     if Char().managed[f.i] then return end
-    local leader = f.L and NS.Unesc(f.L) or NS.ShortName(sender)
+    local leader = f.L and NS.UnescName(f.L) or NS.ShortName(sender)
     local old = Char().known[f.i]
     local j = Char().joined[f.i]
     local ref = old or j
@@ -594,13 +594,13 @@ end)
 Comm.On("S", function(sender, data)
     local f = NS.Fields(data)
     if not f.i then return end
-    local leader = NS.Unesc(f.L or "")
+    local leader = NS.UnescName(f.L or "")
     local admins = ParseNames(f.a)
     local g = Char().managed[f.i]
     if g then
         if not Groups.IsManager(g, sender) then return end
         if not NS.SameName(g.leader, leader) then return end
-        local rev, editor = tonumber(f.r) or 0, NS.Unesc(f.e or "")
+        local rev, editor = tonumber(f.r) or 0, NS.UnescName(f.e or "")
         if rev < (g.rev or 0) then return end
         if rev == (g.rev or 0) and editor:lower() <= (g.editor or ""):lower() then return end
     else
@@ -623,12 +623,12 @@ Comm.On("S", function(sender, data)
     g.name, g.status, g.created = NS.Unesc(f.n), f.s, tonumber(f.t) or 0
     g.t, g.h, g.d = ParseComp(f.c)
     g.when, g.note, g.minlvl = NS.Unesc(f.w or ""), NS.Unesc(f.x or ""), tonumber(f.v) or 0
-    g.rev, g.editor = tonumber(f.r) or 0, NS.Unesc(f.e or "")
+    g.rev, g.editor = tonumber(f.r) or 0, NS.UnescName(f.e or "")
     local members = {}
     for entry in (f.M or ""):gmatch("[^,]+") do
         local name, roles, slot, joined = entry:match("^([^%.]*)%.([^%.]*)%.([^%.]*)%.(%d*)$")
         if name then
-            name = NS.Unesc(name)
+            name = NS.UnescName(name)
             local old = g.members[NS.FindKey(g.members, name) or name] or {}
             members[name] = { roles = roles, slot = slot, joined = tonumber(joined) or 0,
                               profile = old.profile, updated = old.updated }
@@ -638,7 +638,7 @@ Comm.On("S", function(sender, data)
     local requests = {}
     for entry in (f.Q or ""):gmatch("[^,]+") do
         local name, when = entry:match("^([^%.]*)%.(%d*)$")
-        if name then requests[NS.Unesc(name)] = tonumber(when) or 0 end
+        if name then requests[NS.UnescName(name)] = tonumber(when) or 0 end
     end
     g.requests = requests
     Groups.Notify()
@@ -649,7 +649,7 @@ Comm.On("Z", function(sender, data)
     local f = NS.Fields(data)
     local g = f.q and Char().managed[f.q]
     if not g or not Groups.IsManager(g, sender) then return end
-    local key = NS.FindKey(g.members, NS.Unesc(f.u or ""))
+    local key = NS.FindKey(g.members, NS.UnescName(f.u or ""))
     if not key then return end
     local m = g.members[key]
     local updated = tonumber(f.k) or 0
@@ -776,7 +776,7 @@ Comm.On("V", function(sender, data)
     local list = {}
     for _, name in ipairs(SortedKeys(g.members)) do
         local m = g.members[name]
-        list[#list + 1] = NS.Esc(name) .. "." .. (m.roles or "") .. "." .. (m.slot or "")
+        list[#list + 1] = NS.EscName(name) .. "." .. (m.roles or "") .. "." .. (m.slot or "")
     end
     Comm.SendTo(NS.ShortName(sender), "W", Summary(f.i) .. ";l=" .. table.concat(list, ","))
 end)
@@ -788,7 +788,7 @@ Comm.On("W", function(sender, data)
     local members = {}
     for entry in (f.l or ""):gmatch("[^,]+") do
         local name, roles, slot = entry:match("^([^%.]*)%.([^%.]*)%.([^%.]*)$")
-        if name then members[#members + 1] = { name = NS.Unesc(name), roles = roles, slot = slot } end
+        if name then members[#members + 1] = { name = NS.UnescName(name), roles = roles, slot = slot } end
     end
     local t, h, d = ParseComp(f.c)
     Groups.rosters[f.i] = { time = time(), comp = { T = t, H = h, D = d }, members = members }

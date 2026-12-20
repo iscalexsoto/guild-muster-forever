@@ -45,7 +45,12 @@ end }
 -- the player
 function UnitName(unit)
     if unit == "player" then return client.name end
-    if unit == "target" and client.target then return client.target end
+    if unit == "target" and client.target then
+        -- like the game: the realm comes apart, and only when it is not ours
+        local r = client.targetRealm
+        if r == client.realm then r = nil end
+        return client.target, r
+    end
 end
 function UnitExists(unit) return unit == "player" or (unit == "target" and client.target ~= nil) end
 function UnitIsPlayer() return true end
@@ -56,8 +61,8 @@ function UnitLevel() return client.level end
 function IsInGuild() return true end
 function GetGuildInfo() return "Corazon de Dragon" end
 function Ambiguate(name) return name end -- worst case: the game leaves the realm on
-function GetRealmName() return "Blackcliff" end
-function GetNormalizedRealmName() return "Blackcliff" end
+function GetRealmName() return client.realm or "Blackcliff" end
+function GetNormalizedRealmName() return client.realm or "Blackcliff" end
 function GetAverageItemLevel() return client.ilvl + 0.4, client.ilvl + 0.2 end
 function GetInventoryItemLink(unit, slot)
     local s = client.gear[slot]
