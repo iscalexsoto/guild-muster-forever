@@ -14,7 +14,15 @@ STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
 UISpecialFrames = {}
 SlashCmdList = {}
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, text) table.insert(SIM.chat, (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))) end }
-function ChatFrame_AddMessageEventFilter() end
+SIM.chatFilters = {}
+function ChatFrame_AddMessageEventFilter(event, fn) table.insert(SIM.chatFilters, { event, fn }) end
+-- a system line from the game, through the AddOns' chat filters
+function SIM.system(msg)
+    for _, f in ipairs(SIM.chatFilters) do
+        if f[1] == "CHAT_MSG_SYSTEM" and f[2](nil, "CHAT_MSG_SYSTEM", msg) then return end
+    end
+    table.insert(SIM.chat, msg)
+end
 ERR_CHAT_PLAYER_NOT_FOUND_S = "No player named '%s' is currently playing."
 Enum = { SendAddonMessageResult = { Success = 0, AddonMessageThrottle = 3, ChannelThrottle = 8,
          NotInGuild = 10, AddOnMessageLockdown = 11, TargetOffline = 12 } }
@@ -61,9 +69,10 @@ function UnitLevel() return client.level end
 function IsInGuild() return true end
 function GetGuildInfo() return "Corazon de Dragon" end
 function Ambiguate(name) return name end -- worst case: the game leaves the realm on
-function GetRealmName() return client.realm or "Blackcliff" end
--- In game (1.2.1) the normalized realm did not match the realm on hidden messages: imitate that.
-function GetNormalizedRealmName() return (client.realm or "Blackcliff") .. "EU" end
+-- In game (1.2.2 log) both realm functions give "" and only UnitFullName knows the realm.
+function GetRealmName() return "" end
+function GetNormalizedRealmName() return "" end
+function UnitFullName(unit) if unit == "player" then return client.name, client.realm end end
 function GetAverageItemLevel() return client.ilvl + 0.4, client.ilvl + 0.2 end
 function GetInventoryItemLink(unit, slot)
     local s = client.gear[slot]

@@ -139,6 +139,7 @@ local en = {
     UI_MANAGE_HELP  = "Groups you lead or help to run.",
     UI_MANAGE_EMPTY = "You do not run any group. Press 'Create group'.",
     UI_REQUESTS_N   = "Requests: %d",
+    UI_NO_REQUESTS  = "No requests waiting. They show up here when a guild member asks to join.",
 
     UI_EDIT         = "Edit",
     UI_ASK_UPDATE   = "Ask for update",
@@ -385,6 +386,7 @@ local es = {
     UI_MANAGE_HELP  = "Grupos que diriges o ayudas a llevar.",
     UI_MANAGE_EMPTY = "No llevas ningún grupo. Pulsa 'Crear grupo'.",
     UI_REQUESTS_N   = "Solicitudes: %d",
+    UI_NO_REQUESTS  = "No hay solicitudes. Aparecen aquí cuando alguien de la guild pide unirse.",
 
     UI_EDIT         = "Editar",
     UI_ASK_UPDATE   = "Pedir actualización",

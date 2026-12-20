@@ -65,7 +65,7 @@ class Client:
         self.run(os.path.join(HERE, "wowstub.lua"))
         data = self.lua.table_from({
             "name": name, "locale": locale, "class": cls, "race": race, "level": level, "ilvl": ilvl,
-            "version": "1.2.2", "gear": self.lua.table_from(gear), "profs": self.lua.table_from(profs),
+            "version": "1.2.3", "gear": self.lua.table_from(gear), "profs": self.lua.table_from(profs),
         })
         data.route = lambda p, t, c, tg: world.route(self, p, t, c, tg)
         data.realm = realm(name)
@@ -159,6 +159,7 @@ class World:
         self.clients = {}
         self.online = set()
         self.inflight = []
+        self.system = []
         self.log = []
 
     def add(self, *a, **k):
@@ -168,7 +169,8 @@ class World:
 
     def roster_info(self, i):
         n = self.guild[i - 1]
-        return (n + "-" + realm(n), "Member", 1, 50, "Warrior", "Zone", "", "", n in self.online)
+        # in game the roster reads "Name Realm" too
+        return (n + " " + realm(n), "Member", 1, 50, "Warrior", "Zone", "", "", n in self.online)
 
     def login(self, c):
         self.online.add(c.name)
@@ -182,12 +184,23 @@ class World:
         if channel == "GUILD":
             dests = [n for n in self.guild if n in self.online]
         elif channel == "WHISPER":
-            if " " in target:
-                return 12  # the game does not know "Name Realm" as a whisper target
+            # Which spelling reaches another realm is not known yet: by default "Name-Realm";
+            # MUSTER_WHISPER_SPACE=1 makes only "Name Realm" work, to test the second try.
+            space = os.environ.get("MUSTER_WHISPER_SPACE") == "1"
             t, r = parse(target, realm(sender.name))
-            match = [n for n in self.online if n.lower() == t.lower() and realm(n).lower() == r.lower()]
+            ok = [n for n in self.online if n.lower() == t.lower() and realm(n).lower() == r.lower()]
+            if ok and r != realm(sender.name):
+                if space and "-" in target:
+                    ok = []
+                if not space and " " in target:
+                    ok = []
+            if ok and r == realm(sender.name) and (" " in target):
+                ok = []
+            match = ok
             if not match:
-                return 12
+                # like the game: the send "works", then a system line says nobody is there
+                self.system.append((sender.name, "No player named '%s' is currently playing." % target))
+                return 0
             dests = match
         else:
             return 4
@@ -199,6 +212,10 @@ class World:
         for c in list(self.clients.values()):
             if c.name in self.online:
                 c.G.SIM.advance(dt, dt)
+        notes, self.system = self.system, []
+        for who, msg in notes:
+            if who in self.online:
+                self.clients[who].G.SIM.system(msg)
         batch, self.inflight = self.inflight, []
         for d, prefix, text, channel, sender in batch:
             if d in self.online:

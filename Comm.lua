@@ -23,6 +23,7 @@ local PARTIAL_TIMEOUT = 120     -- seconds to keep an incomplete message
 
 local queue = {}
 Comm.recentWhisper = {}
+local recentItems = {}   -- whispers sent in the last seconds, to try again under another spelling
 local tokens = BUCKET_MAX
 local handlers = {}
 local partial = {}
@@ -143,7 +144,11 @@ local function Pump()
         if NS.db and NS.db.log then
             NS.Print(L.LOG_OUT, item.channel, item.target or "", item.text)
         end
-        if item.channel == "WHISPER" then Comm.recentWhisper[NS.ShortName(item.target or ""):lower()] = GetTime() end
+        if item.channel == "WHISPER" then
+            Comm.recentWhisper[(item.target or ""):lower()] = GetTime()
+            recentItems[#recentItems + 1] = { item = item, time = GetTime() }
+            while #recentItems > 40 do table.remove(recentItems, 1) end
+        end
         if status == "error" then
             NS.Trace("send failed %s %s: %s (%s)", item.channel, tostring(item.target or ""), tostring(reason), tostring(code))
             item.fail(reason, code)
@@ -260,13 +265,44 @@ end
 
 NS.OnRosterOnline = function(name) Comm.Flush(name) end
 
+-- The game said nobody by that name is playing: a whisper to "Name-Realm" goes out again
+-- once as "Name Realm" (the way this client writes names), and the step log says so.
+local function NotFound(name)
+    local now = GetTime()
+    local again = {}
+    for _, r in ipairs(recentItems) do
+        local it = r.item
+        if now - r.time < 6 and (it.target or ""):lower() == name:lower() and not it.alt then
+            local n, realm = it.target:match("^([^%-]+)%-(.+)$")
+            if n then again[#again + 1] = it end
+        end
+    end
+    if #again == 0 then
+        NS.Trace("game: no player named %s", name)
+        return
+    end
+    for _, it in ipairs(again) do
+        it.alt = true
+        local n, realm = it.target:match("^([^%-]+)%-(.+)$")
+        NS.Trace("game: no player named %s, trying \"%s %s\"", name, n, realm)
+        queue[#queue + 1] = { id = it.id, channel = it.channel, target = n .. " " .. realm, fail = it.fail,
+                              text = it.text, alt = true }
+    end
+end
+
 -- Hide the game's "no player named ... is playing" line caused by our own hidden whispers.
 if ChatFrame_AddMessageEventFilter and ERR_CHAT_PLAYER_NOT_FOUND_S then
+    local pattern = "^" .. ERR_CHAT_PLAYER_NOT_FOUND_S:gsub("([%^%$%(%)%%%.%[%]%*%+%-%?])", "%%%1"):gsub("%%%%s", "(.+)") .. "$"
     ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
         if type(msg) ~= "string" or NS.IsSecret(msg) then return false end
         local now = GetTime()
+        local who = msg:match(pattern)
+        if not who then return false end
         for name, t in pairs(Comm.recentWhisper) do
-            if now - t < 5 and msg:lower() == ERR_CHAT_PLAYER_NOT_FOUND_S:format(name):lower() then return true end
+            if now - t < 6 and who:lower() == name then
+                NS.Try(NotFound, who)
+                return true
+            end
         end
         return false
     end)

@@ -113,10 +113,12 @@ function NS.NamePart(name)
     return (Split(name)):lower()
 end
 
+-- In game GetRealmName and GetNormalizedRealmName give "" and only UnitFullName has it (1.2.2 log).
 local function WireRealm()
     if echoRealm then return echoRealm end
-    for _, fn in ipairs({ GetRealmName, GetNormalizedRealmName }) do
-        local realm = type(fn) == "function" and NS.Try(fn)
+    local candidates = { NS.Try(GetRealmName), NS.Try(GetNormalizedRealmName) }
+    if UnitFullName then table.insert(candidates, 1, (select(2, NS.Try(UnitFullName, "player")))) end
+    for _, realm in ipairs(candidates) do
         if type(realm) == "string" and realm ~= "" and not NS.IsSecret(realm) then return Squash(realm) end
     end
 end
@@ -274,13 +276,18 @@ function NS.IsGuildMember(name)
     return true -- The game cannot tell us yet; do not block.
 end
 
--- Where a whisper must go: our realm by bare name, others in the roster's own spelling.
+-- Where a whisper must go: our realm by bare name, another realm as "Name-Realm". In game the
+-- roster and senders read "Name Realm" (1.2.2 log); squashing that to "NameRealm" reached
+-- nobody. If the game answers "no player named", Comm tries "Name Realm" once.
 function NS.WhisperName(name)
     if type(name) ~= "string" or NS.IsSecret(name) then return name end
     if NS.IsSelf(name) then return NS.PlayerName() end
     local short = NS.ShortName(name)
-    local roster = NS.members[NS.NamePart(name)]
-    if roster and short:find("-", 1, true) then return (roster:gsub("%s", "")) end
+    if not short:find("-", 1, true) then
+        -- a bare name: the roster knows the realm
+        local roster = NS.members[NS.NamePart(name)]
+        if roster then short = NS.ShortName(roster) end
+    end
     return short
 end
 

@@ -336,6 +336,10 @@ function Board.Build(parent)
     end
     req.more = UI.Text(req, 10, C.dim, "RIGHT")
     req.more:SetPoint("RIGHT", req, "RIGHT", 0, 0)
+    -- the strip stays visible with none waiting, so it is clear where requests show up (1.2.3)
+    req.none = UI.Text(req, 12, C.dim)
+    req.none:SetPoint("LEFT", req, "LEFT", 104, 0)
+    req.none:SetText(L.UI_NO_REQUESTS)
     req:SetScript("OnMouseWheel", function(self, delta)
         self.offset = self.offset - delta
         Board.Refresh()
@@ -413,8 +417,9 @@ function Board.Refresh()
     -- requests
     local names = Groups.SortedKeys(g.requests)
     local req = Board.req
+    req:Show()
+    req.none:SetShown(#names == 0)
     if #names > 0 then
-        req:Show()
         req.offset = math.max(0, math.min(req.offset, #names - #req.chips))
         req.label:SetText(L.UI_REQUESTS_N:format(#names))
         for i, chip in ipairs(req.chips) do
@@ -425,11 +430,12 @@ function Board.Refresh()
         end
         req.more:SetText(#names > #req.chips and ("%d-%d / %d"):format(req.offset + 1,
             math.min(#names, req.offset + #req.chips), #names) or "")
-        PlaceColumns(-106)
     else
-        req:Hide()
-        PlaceColumns(-74)
+        req.label:SetText(L.UI_REQUESTS_N:format(0))
+        for _, chip in ipairs(req.chips) do chip.who, chip.when = nil, nil chip:Hide() end
+        req.more:SetText("")
     end
+    PlaceColumns(-106)
 
     -- members by column
     local byRole = { T = {}, H = {}, D = {}, [""] = {} }

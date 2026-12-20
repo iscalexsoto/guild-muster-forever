@@ -7,7 +7,13 @@ professions to the group's leader and admins by hidden whisper. Managers place m
 tanks / healers / DPS. Assignments are symbolic and live only in the AddOn. Standalone: not
 part of the Adventurer's suite. Interface in English or Spanish, following the game's language.
 
-## Version 1.2.2
+## Version 1.2.3
+
+1.2.3: requests (and every other whisper) to guildmates of another realm never arrived: the
+roster reads "Name Realm" and 1.2.2 squashed that into "NameRealm". Whispers now go to
+"Name-Realm"; if the game answers "no player named", they go once more as "Name Realm". In game
+GetRealmName and GetNormalizedRealmName give "" (only UnitFullName has the realm), and the test
+bench now does the same. The requests line on a group's board is always shown ("Requests: 0").
 
 1.2.2: in game the realm names did not agree between hidden messages, the guild roster and
 the realm functions, so every message was dropped as "not in guild" (even our own). Characters
