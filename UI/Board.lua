@@ -405,6 +405,7 @@ function Board.Refresh()
     if #admins > 0 then parts[#parts + 1] = L.UI_ADMINS:format(table.concat(admins, ", ")) end
     if (g.when or "") ~= "" then parts[#parts + 1] = g.when end
     if (g.minlvl or 0) > 0 then parts[#parts + 1] = L.UI_MINLVL:format(g.minlvl) end
+    if (g.minilvl or 0) > 0 then parts[#parts + 1] = L.UI_MINILVL:format(g.minilvl) end
     if (g.note or "") ~= "" then parts[#parts + 1] = g.note end
     Board.info:SetText(table.concat(parts, "   ·   "))
 

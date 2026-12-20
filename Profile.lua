@@ -75,6 +75,9 @@ local function ReadItemLevel()
     return math.floor(value)
 end
 
+-- This character's average item level (equipped), or nil when the game does not say.
+Profile.ItemLevel = ReadItemLevel
+
 -- Reads this character. Returns a table.
 function Profile.ReadSelf()
     local _, classFile = UnitClass("player")

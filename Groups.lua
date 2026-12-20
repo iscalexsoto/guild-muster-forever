@@ -142,14 +142,15 @@ function Groups.List()
         map[id] = { id = id, managed = g, name = g.name, leader = g.leader, admins = g.admins,
                     created = g.created, t = g.t, h = g.h, d = g.d, ft = f.T, fh = f.H, fd = f.D,
                     status = g.status, count = Count(g.members), note = g.note, when = g.when,
-                    minlvl = g.minlvl }
+                    minlvl = g.minlvl, minilvl = g.minilvl }
     end
     for id, k in pairs(c.known) do
         local j = c.joined[id]
         if not map[id] and (k.status == "o" or (j and k.status ~= "a")) then
             map[id] = { id = id, name = k.name, leader = k.leader, admins = k.admins, created = k.created,
                         t = k.t, h = k.h, d = k.d, ft = k.ft, fh = k.fh, fd = k.fd, status = k.status,
-                        count = k.count, note = k.note, when = k.when, minlvl = k.minlvl }
+                        count = k.count, note = k.note, when = k.when, minlvl = k.minlvl,
+                        minilvl = k.minilvl }
         end
     end
     for id, j in pairs(c.joined) do
@@ -187,6 +188,7 @@ local function Summary(id)
         "c=" .. g.t .. "." .. g.h .. "." .. g.d, "f=" .. f.T .. "." .. f.H .. "." .. f.D,
         "m=" .. Count(g.members), "s=" .. g.status, "t=" .. g.created,
         "w=" .. NS.Esc(g.when or ""), "x=" .. NS.Esc(g.note or ""), "v=" .. (g.minlvl or 0),
+        "y=" .. (g.minilvl or 0),
     }, ";")
 end
 
@@ -242,14 +244,14 @@ end
 -- ---------------------------------------------------------------------------------------
 -- Managers: actions
 
--- opts: name, t, h, d, note, when, minlvl
+-- opts: name, t, h, d, note, when, minlvl, minilvl
 function Groups.Create(opts)
     NS.Trace("action create %s %s/%s/%s", tostring(opts.name), tostring(opts.t), tostring(opts.h), tostring(opts.d))
     local id = NewGroupId()
     Char().managed[id] = {
         id = id, name = opts.name, t = opts.t, h = opts.h, d = opts.d, status = "o",
         created = time(), leader = NS.PlayerName(), admins = {}, members = {}, requests = {},
-        note = opts.note, when = opts.when, minlvl = opts.minlvl, rev = 0,
+        note = opts.note, when = opts.when, minlvl = opts.minlvl, minilvl = opts.minilvl, rev = 0,
     }
     Groups.Changed(id)
     return id
@@ -258,7 +260,7 @@ end
 function Groups.Edit(id, opts)
     NS.Trace("action edit %s", id)
     local g = Char().managed[id]
-    for _, k in ipairs({ "name", "t", "h", "d", "note", "when", "minlvl" }) do
+    for _, k in ipairs({ "name", "t", "h", "d", "note", "when", "minlvl", "minilvl" }) do
         if opts[k] ~= nil then g[k] = opts[k] end
     end
     Groups.Changed(id)
@@ -404,6 +406,10 @@ function Groups.CanJoin(e)
     if e.joined or (e.managed and NS.FindKey(e.managed.members, NS.PlayerName())) then return false, "already" end
     if e.status ~= "o" then return false, "closed" end
     if (e.minlvl or 0) > 0 and (UnitLevel("player") or 0) < e.minlvl then return false, "level" end
+    if (e.minilvl or 0) > 0 then
+        local ilvl = Profile.ItemLevel()
+        if ilvl and ilvl < e.minilvl then return false, "ilvl" end
+    end
     return true
 end
 
@@ -565,7 +571,7 @@ Comm.On("G", function(sender, data)
         id = f.i, leader = leader, admins = admins, name = NS.Unesc(f.n), status = f.s,
         t = t, h = h, d = d, ft = ft, fh = fh, fd = fd, count = tonumber(f.m) or 0,
         created = tonumber(f.t) or 0, seen = time(), when = NS.Unesc(f.w or ""),
-        note = NS.Unesc(f.x or ""), minlvl = tonumber(f.v) or 0,
+        note = NS.Unesc(f.x or ""), minlvl = tonumber(f.v) or 0, minilvl = tonumber(f.y) or 0,
     }
     if j then
         j.name = NS.Unesc(f.n)
@@ -623,6 +629,7 @@ Comm.On("S", function(sender, data)
     g.name, g.status, g.created = NS.Unesc(f.n), f.s, tonumber(f.t) or 0
     g.t, g.h, g.d = ParseComp(f.c)
     g.when, g.note, g.minlvl = NS.Unesc(f.w or ""), NS.Unesc(f.x or ""), tonumber(f.v) or 0
+    g.minilvl = tonumber(f.y) or 0
     g.rev, g.editor = tonumber(f.r) or 0, NS.UnescName(f.e or "")
     local members = {}
     for entry in (f.M or ""):gmatch("[^,]+") do
@@ -661,6 +668,25 @@ Comm.On("Z", function(sender, data)
     Groups.Notify()
 end)
 
+-- A manager who adds themself goes straight into the first role they picked that still has room
+-- (tank, healer, DPS); with no room in any of them they stay unassigned.
+local function PlaceSelf(id, key)
+    local g, j = Char().managed[id], Char().joined[id]
+    local m = g and g.members[key]
+    if not m or not j then return end
+    local roles = Groups.NormRoles(j.roles or "")
+    if m.roles == "" then m.roles = roles end
+    local filled = Groups.Filled(g)
+    for _, role in ipairs(Groups.ROLES) do
+        if roles:find(role, 1, true) and filled[role] < (g[Groups.ROLE_FIELD[role]] or 0) then
+            NS.Trace("self placed %s in %s", id, role)
+            m.slot = role
+            Groups.Changed(id)
+            return
+        end
+    end
+end
+
 Comm.On("R", function(sender, data)
     local f = NS.Fields(data)
     local g = Managed(f)
@@ -671,9 +697,10 @@ Comm.On("R", function(sender, data)
         return
     end
     if NS.IsSelf(name) then
-        -- A manager adding themself: accepted at once, even in a closed group.
+        -- A manager adding themself: accepted at once, even in a closed group, and placed in a column.
         g.requests[NS.FindKey(g.requests, name) or name] = time()
-        Groups.Approve(f.i, name)
+        local key = Groups.Approve(f.i, name)
+        if key then PlaceSelf(f.i, key) end
         return
     end
     if g.status ~= "o" then

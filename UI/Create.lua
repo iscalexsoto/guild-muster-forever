@@ -1,4 +1,4 @@
--- Guild Muster Forever: create a group or edit one (name, composition, date, note, minimum level).
+-- Guild Muster Forever: create a group or edit one (name, composition, date, note, minimum level and item level).
 local _, NS = ...
 local L, UI, Groups = NS.L, NS.UI, NS.Groups
 local C = UI.COLORS
@@ -18,8 +18,19 @@ local function Say(text, color)
     Create.msg:SetTextColor(unpack(color or C.dim))
 end
 
+-- Minimum level follows the size (60 for 10 or more, empty for less) until the user types or clears it.
+local DEFAULT_MINLVL, DEFAULT_MINLVL_SIZE = 60, 10
+
 local function UpdateTotal()
     local total = Num(Create.t) + Num(Create.h) + Num(Create.d)
+    if Create.lvlAuto and Create.minlvl then
+        local want = total >= DEFAULT_MINLVL_SIZE and tostring(DEFAULT_MINLVL) or ""
+        if Create.minlvl:GetText() ~= want then
+            Create.settingLvl = true
+            Create.minlvl:SetText(want)
+            Create.settingLvl = nil
+        end
+    end
     local ok = total >= 1 and total <= Groups.MAX_SIZE
     Create.total:SetText(L.UI_TOTAL:format(total))
     Create.total:SetTextColor(unpack(ok and C.text or C.bad))
@@ -127,33 +138,45 @@ function Create.Build(parent)
     local lvlHelp = UI.Text(f, 11, C.dim)
     lvlHelp:SetPoint("LEFT", Create.minlvl, "RIGHT", 10, 0)
     lvlHelp:SetText(L.UI_F_MINLVL_HELP)
+    -- Once the user types in the box, it no longer follows the group size.
+    Create.minlvl:HookScript("OnTextChanged", function(_, userInput)
+        if userInput and not Create.settingLvl then Create.lvlAuto = false end
+    end)
+
+    Label(f, L.UI_F_MINILVL, X, -286)
+    Create.minilvl = UI.EditBox(f, 56, true, 3)
+    Create.minilvl:SetPoint("TOPLEFT", f, "TOPLEFT", X + LW, -282)
+    local ilvlHelp = UI.Text(f, 11, C.dim)
+    ilvlHelp:SetPoint("LEFT", Create.minilvl, "RIGHT", 10, 0)
+    ilvlHelp:SetText(L.UI_F_MINILVL_HELP)
 
     local help = UI.Text(f, 11, C.dim)
-    help:SetPoint("TOPLEFT", f, "TOPLEFT", X, -288)
-    help:SetPoint("TOPRIGHT", f, "TOPRIGHT", -20, -288)
+    help:SetPoint("TOPLEFT", f, "TOPLEFT", X, -326)
+    help:SetPoint("TOPRIGHT", f, "TOPRIGHT", -20, -326)
     help:SetHeight(20)
     help:SetWordWrap(true)
     help:SetJustifyV("TOP")
     help:SetText(L.UI_CREATE_HELP)
 
     Create.save = UI.Button(f, L.UI_CREATE_GO, 150, 26, function() Create.Save() end)
-    Create.save:SetPoint("TOPLEFT", f, "TOPLEFT", X + LW, -328)
+    Create.save:SetPoint("TOPLEFT", f, "TOPLEFT", X + LW, -364)
     local cancel = UI.Button(f, L.UI_CANCEL, 120, 26, function()
         if Create.id then Main.Show("board", Create.id) else Main.Show("manage") end
     end)
     cancel:SetPoint("LEFT", Create.save, "RIGHT", 10, 0)
     Create.msg = UI.Text(f, 12, C.dim)
     Create.msg:SetPoint("LEFT", cancel, "RIGHT", 14, 0)
-    Create.msg:SetPoint("RIGHT", f, "TOPRIGHT", -10, -359)
+    Create.msg:SetPoint("RIGHT", f, "TOPRIGHT", -10, -395)
 
     -- A loose "x" at the end of each text box empties it.
     UI.AddClear(Create.name)
     UI.AddClear(Create.when, function() Create.picked = nil end)
     UI.AddClear(Create.note)
-    UI.AddClear(Create.minlvl)
+    UI.AddClear(Create.minlvl, function() Create.lvlAuto = false end)
+    UI.AddClear(Create.minilvl)
 
     -- Tab moves between boxes.
-    local order = { Create.name, Create.t, Create.h, Create.d, Create.when, Create.note, Create.minlvl }
+    local order = { Create.name, Create.t, Create.h, Create.d, Create.when, Create.note, Create.minlvl, Create.minilvl }
     for i, box in ipairs(order) do
         box:SetScript("OnTabPressed", function()
             local nextBox = order[(i % #order) + 1]
@@ -178,6 +201,8 @@ function Create.Open(id)
     UI.Pick.HideAll()
     local g = id and NS.char.managed[id]
     if id and not g then Create.id, g = nil, nil end
+    -- A new group's minimum level follows its size; an edited group keeps what it has.
+    Create.lvlAuto = not g
     Create.title:SetText(g and L.UI_EDIT_TITLE:format(g.name) or L.UI_CREATE_TITLE)
     Create.save:SetLabel(g and L.UI_SAVE or L.UI_CREATE_GO)
     Create.name:SetText(g and g.name or "")
@@ -187,6 +212,7 @@ function Create.Open(id)
     Create.when:SetText(g and g.when or "")
     Create.note:SetText(g and g.note or "")
     Create.minlvl:SetText((g and (g.minlvl or 0) > 0) and g.minlvl or "")
+    Create.minilvl:SetText((g and (g.minilvl or 0) > 0) and g.minilvl or "")
     Say("")
     UpdateTotal()
 end
@@ -199,7 +225,8 @@ function Create.Save()
     if total < 1 or total > Groups.MAX_SIZE then return Say(L.UI_ERR_SIZE:format(Groups.MAX_SIZE), C.bad) end
     local note = (Create.note:GetText() or ""):gsub("^%s+", ""):gsub("%s+$", "")
     local when = (Create.when:GetText() or ""):gsub("^%s+", ""):gsub("%s+$", "")
-    local opts = { name = name, t = t, h = h, d = d, note = note, when = when, minlvl = Num(Create.minlvl) }
+    local opts = { name = name, t = t, h = h, d = d, note = note, when = when, minlvl = Num(Create.minlvl),
+                   minilvl = Num(Create.minilvl) }
     if Create.id and NS.char.managed[Create.id] then
         Groups.Edit(Create.id, opts)
         Main.Show("board", Create.id)

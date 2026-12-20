@@ -4,7 +4,7 @@
 ## Notes-esES: Grupos de la guild: los líderes ven el equipo de quien aceptan.
 ## Notes-esMX: Grupos de la guild: los líderes ven el equipo de quien aceptan.
 ## Author: Alejandro
-## Version: 1.2.4
+## Version: 1.2.3
 ## X-Curse-Project-ID: 1885652
 ## SavedVariables: GuildMusterDB
 ## SavedVariablesPerCharacter: GuildMusterCharDB

@@ -143,33 +143,73 @@ end
 
 local clock
 
-local function Stepper(parent, values, fmt)
+-- values: what - and + (and the mouse wheel) step through.
+-- lo, hi (optional): the number is a box the user can type in; any whole number from lo to hi is kept as
+-- typed (out of range goes to the nearest end). It is read when the box loses focus or the value is asked for.
+local function Stepper(parent, values, fmt, lo, hi)
     local s = CreateFrame("Frame", nil, parent)
     s:SetSize(104, 24)
-    s.values, s.index = values, 1
+    s.values, s.cur = values, values[1]
     s.text = UI.Text(s, 16, C.text, "CENTER")
     s.text:SetPoint("CENTER", s, "CENTER", 0, 0)
     s.text:SetWidth(36)
-    function s:Set(i)
-        self.index = ((i - 1) % #self.values) + 1
-        self.text:SetText(fmt:format(self.values[self.index]))
+    if lo then
+        s.text:Hide()
+        s.box = UI.EditBox(s, 40, true, 2)
+        s.box:SetJustifyH("CENTER")
+        s.box:SetPoint("CENTER", s, "CENTER", 0, 0)
+        s.box:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
+        s.box:SetScript("OnEditFocusLost", function() s:Commit() end)
+        s.box:EnableMouseWheel(true)
+        s.box:SetScript("OnMouseWheel", function(_, delta) s:Step(delta > 0 and 1 or -1) end)
     end
-    function s:Value() return self.values[self.index] end
+    local function Show(v)
+        local text = fmt:format(v)
+        if s.box then s.box:SetText(text) else s.text:SetText(text) end
+    end
     function s:SetValue(v)
-        local best, bestDiff = 1, math.huge
-        for i, x in ipairs(self.values) do
-            local diff = math.abs(x - v)
-            if diff < bestDiff then best, bestDiff = i, diff end
+        v = math.floor(tonumber(v) or self.cur)
+        if lo then
+            v = math.max(lo, math.min(hi, v))
+        else
+            local best, bestDiff = self.values[1], math.huge
+            for _, x in ipairs(self.values) do
+                if math.abs(x - v) < bestDiff then best, bestDiff = x, math.abs(x - v) end
+            end
+            v = best
         end
-        self:Set(best)
+        self.cur = v
+        Show(v)
     end
-    local minus = UI.Button(s, "-", 22, 22, function() s:Set(s.index - 1) end)
+    -- Takes what was typed in the box (empty or junk keeps the last value).
+    function s:Commit()
+        if self.box then self:SetValue(tonumber(self.box:GetText() or "") or self.cur) end
+    end
+    function s:Value()
+        self:Commit()
+        return self.cur
+    end
+    -- To the next value in the list above (dir 1) or below (dir -1) the current one, wrapping around.
+    function s:Step(dir)
+        self:Commit()
+        local vals, pick = self.values, nil
+        if dir > 0 then
+            for _, x in ipairs(vals) do if x > self.cur then pick = x break end end
+            pick = pick or vals[1]
+        else
+            for i = #vals, 1, -1 do if vals[i] < self.cur then pick = vals[i] break end end
+            pick = pick or vals[#vals]
+        end
+        self.cur = pick
+        Show(pick)
+    end
+    local minus = UI.Button(s, "-", 22, 22, function() s:Step(-1) end)
     minus:SetPoint("LEFT", s, "LEFT", 0, 0)
-    local plus = UI.Button(s, "+", 22, 22, function() s:Set(s.index + 1) end)
+    local plus = UI.Button(s, "+", 22, 22, function() s:Step(1) end)
     plus:SetPoint("RIGHT", s, "RIGHT", 0, 0)
     s:EnableMouseWheel(true)
-    s:SetScript("OnMouseWheel", function(self, delta) self:Set(self.index + (delta > 0 and 1 or -1)) end)
-    s:Set(1)
+    s:SetScript("OnMouseWheel", function(self, delta) self:Step(delta > 0 and 1 or -1) end)
+    Show(s.cur)
     return s
 end
 
@@ -183,13 +223,14 @@ local function BuildClock()
     clock.title:SetText(L.UI_TIME_TITLE)
     local hours, minutes = {}, {}
     for h = 0, 23 do hours[#hours + 1] = h end
-    for mi = 0, 55, 5 do minutes[#minutes + 1] = mi end
-    clock.hour = Stepper(clock, hours, "%02d")
+    for mi = 0, 30, 30 do minutes[#minutes + 1] = mi end
+    clock.hour = Stepper(clock, hours, "%02d", 0, 23)
     clock.hour:SetPoint("TOPLEFT", clock, "TOPLEFT", 16, -36)
     local colon = UI.Text(clock, 16, C.text, "CENTER")
     colon:SetPoint("LEFT", clock.hour, "RIGHT", 7, 0)
     colon:SetText(":")
-    clock.min = Stepper(clock, minutes, "%02d")
+    clock.min = Stepper(clock, minutes, "%02d", 0, 59)
+    Pick.clock = clock
     clock.min:SetPoint("LEFT", clock.hour, "RIGHT", 22, 0)
     local set = UI.Button(clock, L.UI_SET, 96, 22, function()
         local text = ("%02d:%02d"):format(clock.hour:Value(), clock.min:Value())

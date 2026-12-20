@@ -55,7 +55,7 @@ end
 -- Names. In WoW Forever a character has a first name and a surname: "Kandros Blackcliff".
 -- The game's API hands the surname over where other versions put the realm: hidden messages
 -- and the guild roster read "Kandros Blackcliff", UnitName gives "Kandros" and UnitFullName
--- "Kandros", "Blackcliff", while GetRealmName gives "" (1.2.2 log; told by Alejandro, 1.2.4).
+-- "Kandros", "Blackcliff", while GetRealmName gives "" (1.2.2 log; told by Alejandro, 1.2.3).
 -- Two characters may share a first name ("Jindo Shadowblade", "Jindo Shadowmark"), so inside
 -- the AddOn and on the wire a character is always "First Surname". A whisper goes to
 -- "First-Surname", and once more to "First Surname" if the game says nobody has that name.

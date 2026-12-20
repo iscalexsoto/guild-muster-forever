@@ -340,6 +340,7 @@ function Main.GroupLine2(e)
     local parts = { L.UI_LEADER:format(e.leader or "?") }
     if (e.when or "") ~= "" then parts[#parts + 1] = e.when end
     if (e.minlvl or 0) > 0 then parts[#parts + 1] = L.UI_MINLVL:format(e.minlvl) end
+    if (e.minilvl or 0) > 0 then parts[#parts + 1] = L.UI_MINILVL:format(e.minilvl) end
     parts[#parts + 1] = L.UI_MEMBERS:format(e.count or 0)
     return table.concat(parts, "   ·   ")
 end
@@ -433,6 +434,9 @@ function Open.Build(parent)
         elseif why == "level" then
             state = L.UI_MINLVL:format(e.minlvl)
             buttons = { { L.UI_REQUEST, function() end, false, L.UI_LEVEL_TIP } }
+        elseif why == "ilvl" then
+            state = L.UI_MINILVL:format(e.minilvl)
+            buttons = { { L.UI_REQUEST, function() end, false, L.UI_ILVL_TIP:format(NS.Profile.ItemLevel() or 0) } }
         end
         if e.managed then
             buttons[#buttons + 1] = { L.UI_OPEN_BOARD, function() Main.Show("board", e.id) end }

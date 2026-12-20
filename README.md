@@ -7,22 +7,30 @@ professions to the group's leader and admins by hidden whisper. Managers place m
 tanks / healers / DPS. Assignments are symbolic and live only in the AddOn. Standalone: not
 part of the Adventurer's suite. Interface in English or Spanish, following the game's language.
 
-## Version 1.2.4
+## Version 1.2.3
 
-1.2.4: in WoW Forever characters have a first name and a surname ("Kandros Blackcliff"), and
-the game's API hands the surname over where other versions put the realm. 1.2.1 to 1.2.3
-treated it as a realm (1.2.2 and 1.2.3 even told characters apart by first name only, so
-"Jindo Shadowblade" and "Jindo Shadowmark" were one). Every character is now its full name,
-inside the AddOn and on the wire; whispers go to "First-Surname", then "First Surname" if the
-game says nobody has that name. The test bench gives everyone a surname and puts a second
-"Lyra" in the roster.
+1.2.3 gathers everything since 1.2.2 (the work numbered 1.2.3 and 1.2.4 during testing was never
+released on its own):
 
-
-1.2.3: requests (and every other whisper) to guildmates of another realm never arrived: the
-roster reads "Name Realm" and 1.2.2 squashed that into "NameRealm". Whispers now go to
-"Name-Realm"; if the game answers "no player named", they go once more as "Name Realm". In game
-GetRealmName and GetNormalizedRealmName give "" (only UnitFullName has the realm), and the test
-bench now does the same. The requests line on a group's board is always shown ("Requests: 0").
+- Time picker: the hour and the minutes are boxes you can type in (any hour 0-23, any minute
+  0-59; out of range goes to the nearest end). The - and + buttons step the hour by 1 and the
+  minutes between 00 and 30.
+- Minimum level: a new group of 10 or more starts at 60, a smaller one empty. It follows the
+  size until you type in the box or clear it; editing a group keeps what it had.
+- Minimum item level (optional): players whose average item level is lower cannot ask to join.
+  Lists and boards show "iLvl N+". Only clients with 1.2.3 or later apply it.
+- "Add me" in your own group puts you straight into the first role you picked that still has
+  room (tank, healer, DPS), instead of "unassigned". Admins who add themselves too.
+- In WoW Forever characters have a first name and a surname ("Kandros Blackcliff"), and the
+  game's API hands the surname over where other versions put the realm. 1.2.1 and 1.2.2 treated
+  it as a realm (1.2.2 even told characters apart by first name only, so "Jindo Shadowblade" and
+  "Jindo Shadowmark" were one). Every character is now its full name, inside the AddOn and on
+  the wire.
+- Requests (and every other whisper) to guildmates with another surname never arrived: the
+  roster reads "First Surname" and 1.2.2 squashed that into "FirstSurname". Whispers now go to
+  "First-Surname"; if the game answers "no player named", they go once more as "First Surname".
+  GetRealmName and GetNormalizedRealmName give "" in game, and the test bench does the same.
+- The requests line on a group's board is always shown ("Requests: 0").
 
 1.2.2: in game the realm names did not agree between hidden messages, the guild roster and
 the realm functions, so every message was dropped as "not in guild" (even our own). Characters
