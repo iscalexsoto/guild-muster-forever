@@ -256,9 +256,12 @@ local function FindUnit(name)
         if UnitExists(unit) and UnitIsPlayer(unit) then
             local uname, urealm = NS.Try(UnitName, unit)
             if type(uname) == "string" and not NS.IsSecret(uname) then
-                -- UnitName gives the realm apart, and only for characters of another realm
+                -- UnitName gives the surname apart, where other versions put the realm, and
+                -- leaves it out when it is the same as ours
                 if type(urealm) == "string" and urealm ~= "" and not NS.IsSecret(urealm) then
-                    uname = uname .. "-" .. urealm
+                    uname = uname .. " " .. urealm
+                elseif NS.PlayerName():find(" ", 1, true) then
+                    uname = uname .. NS.PlayerName():match("( .+)$")
                 end
                 if NS.SameName(uname, name) then return unit end
             end

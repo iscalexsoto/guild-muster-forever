@@ -7,7 +7,16 @@ professions to the group's leader and admins by hidden whisper. Managers place m
 tanks / healers / DPS. Assignments are symbolic and live only in the AddOn. Standalone: not
 part of the Adventurer's suite. Interface in English or Spanish, following the game's language.
 
-## Version 1.2.3
+## Version 1.2.4
+
+1.2.4: in WoW Forever characters have a first name and a surname ("Kandros Blackcliff"), and
+the game's API hands the surname over where other versions put the realm. 1.2.1 to 1.2.3
+treated it as a realm (1.2.2 and 1.2.3 even told characters apart by first name only, so
+"Jindo Shadowblade" and "Jindo Shadowmark" were one). Every character is now its full name,
+inside the AddOn and on the wire; whispers go to "First-Surname", then "First Surname" if the
+game says nobody has that name. The test bench gives everyone a surname and puts a second
+"Lyra" in the roster.
+
 
 1.2.3: requests (and every other whisper) to guildmates of another realm never arrived: the
 roster reads "Name Realm" and 1.2.2 squashed that into "NameRealm". Whispers now go to

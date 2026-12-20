@@ -54,7 +54,7 @@ end }
 function UnitName(unit)
     if unit == "player" then return client.name end
     if unit == "target" and client.target then
-        -- like the game: the realm comes apart, and only when it is not ours
+        -- like the game: the surname comes apart (where the realm goes), and only when it is not ours
         local r = client.targetRealm
         if r == client.realm then r = nil end
         return client.target, r

@@ -52,99 +52,81 @@ function NS.Try(fn, ...)
     return unpack(results, 2)
 end
 
--- Names. WoW Forever hands hidden messages over as "Kandros Blackcliff" (name, space, realm),
--- the guild roster has its own form, and a guild mixes characters from several realms
--- (found in game, 1.2.1). The realm strings do not always agree between those sources (in
--- 1.2.1 GetNormalizedRealmName did not match the sender's realm), so since 1.2.2 a character
--- is identified by its name alone; the realm is kept only for display and to whisper. Inside
--- the AddOn a name is "Name" (our realm) or "Name-Realm"; on the wire it carries a realm.
-local function Squash(realm) return (realm:gsub("[%s%-]", "")) end
-local function Key(realm) return (Squash(realm):gsub("'", "")):lower() end
+-- Names. In WoW Forever a character has a first name and a surname: "Kandros Blackcliff".
+-- The game's API hands the surname over where other versions put the realm: hidden messages
+-- and the guild roster read "Kandros Blackcliff", UnitName gives "Kandros" and UnitFullName
+-- "Kandros", "Blackcliff", while GetRealmName gives "" (1.2.2 log; told by Alejandro, 1.2.4).
+-- Two characters may share a first name ("Jindo Shadowblade", "Jindo Shadowmark"), so inside
+-- the AddOn and on the wire a character is always "First Surname". A whisper goes to
+-- "First-Surname", and once more to "First Surname" if the game says nobody has that name.
 
-local aliases = {}     -- every spelling of our own realm seen so far
-local echoRealm        -- our realm as the others see it (learned from our own guild echo)
-local function AddAlias(realm)
-    if type(realm) == "string" and realm ~= "" and not NS.IsSecret(realm) then aliases[Key(realm)] = true end
-end
-local aliasesLoaded = false
-local function LoadAliases()
-    if aliasesLoaded then return end
-    aliasesLoaded = true
-    AddAlias(NS.Try(GetRealmName))
-    AddAlias(NS.Try(GetNormalizedRealmName))
-    if UnitFullName then AddAlias(select(2, NS.Try(UnitFullName, "player"))) end
-end
-
--- "Name-Realm", "Name Realm" or "Name" -> name, realm (nil when none is given).
+-- "First-Surname", "First Surname" or "First" -> first, surname (nil when none is given).
 local function Split(name)
-    local n, r = name:match("^([^%-%s]+)[%-%s]+(.+)$")
-    if n then return n, Squash(r) end
+    local first, surname = name:match("^([^%-%s]+)[%-%s]+(.+)$")
+    if first then return first, surname end
     return name, nil
 end
 NS.SplitName = Split
 
-local function IsOwnRealm(realm)
-    LoadAliases()
-    return aliases[Key(realm)] == true
+local ownSurname
+local function OwnSurname()
+    if ownSurname then return ownSurname end
+    if UnitFullName then
+        local _, surname = NS.Try(UnitFullName, "player")
+        if type(surname) == "string" and surname ~= "" and not NS.IsSecret(surname) then ownSurname = surname end
+    end
+    return ownSurname
 end
 
--- Our own guild message came back from "Kandros Blackcliff": that is our realm.
-function NS.LearnOwnRealm(sender)
-    if type(sender) ~= "string" or NS.IsSecret(sender) then return end
-    local n, r = Split(sender)
-    if r and n:lower() == (NS.PlayerName() or ""):lower() then
-        LoadAliases()
-        if not aliases[Key(r)] then NS.Trace("own realm also spelled %s", r) end
-        AddAlias(r)
-        echoRealm = r
+-- Our own guild message came back from "Kandros Blackcliff": that is our surname (only used
+-- when UnitFullName did not tell).
+function NS.LearnOwnSurname(sender)
+    if OwnSurname() or type(sender) ~= "string" or NS.IsSecret(sender) then return end
+    local first, surname = Split(sender)
+    if surname and first:lower() == (UnitName("player") or ""):lower() then
+        ownSurname = surname
+        NS.Trace("own surname learned: %s", surname)
     end
 end
 
+-- This character's full name ("Kandros Blackcliff"), or the first name while the surname is unknown.
+function NS.PlayerName()
+    local first = UnitName("player")
+    local surname = OwnSurname()
+    if first and surname then return first .. " " .. surname end
+    return first
+end
+
+NS.rosterFirst = {}  -- lower first name -> the one guild member with it (false when several)
+
+-- Any spelling -> "First Surname". A bare first name is ours, or the only guildmate with it.
 function NS.ShortName(name)
     if type(name) ~= "string" or NS.IsSecret(name) or name == "" then return name end
-    local n, r = Split(name)
-    if not r or IsOwnRealm(r) then return n end
-    return n .. "-" .. r
+    local first, surname = Split(name)
+    if surname then return first .. " " .. surname end
+    if first:lower() == (UnitName("player") or ""):lower() then return NS.PlayerName() end
+    local full = NS.rosterFirst[first:lower()]
+    if full then return full end
+    return first
 end
+NS.FullName = NS.ShortName
 
--- Just the character name, lower case: what two names are compared by.
-function NS.NamePart(name)
+-- What two names are compared by.
+function NS.NameKey(name)
     if type(name) ~= "string" or NS.IsSecret(name) then return name end
-    return (Split(name)):lower()
+    return NS.ShortName(name):lower()
 end
 
--- In game GetRealmName and GetNormalizedRealmName give "" and only UnitFullName has it (1.2.2 log).
-local function WireRealm()
-    if echoRealm then return echoRealm end
-    local candidates = { NS.Try(GetRealmName), NS.Try(GetNormalizedRealmName) }
-    if UnitFullName then table.insert(candidates, 1, (select(2, NS.Try(UnitFullName, "player")))) end
-    for _, realm in ipairs(candidates) do
-        if type(realm) == "string" and realm ~= "" and not NS.IsSecret(realm) then return Squash(realm) end
-    end
-end
-
--- The form that travels: "Name-Realm" (our own names get our realm).
-function NS.WireName(name)
-    if type(name) ~= "string" or name == "" or NS.IsSecret(name) then return name end
-    local n, r = Split(name)
-    if r and not IsOwnRealm(r) then return n .. "-" .. r end
-    r = WireRealm()
-    return r and (n .. "-" .. r) or n
-end
-
+function NS.WireName(name) return NS.ShortName(name) end
 function NS.EscName(name) return NS.Esc(NS.WireName(name or "")) end
 function NS.UnescName(text) return NS.ShortName(NS.Unesc(text or "")) end
 
-function NS.PlayerName()
-    return (UnitName("player"))
-end
-
 function NS.IsSelf(name)
-    return type(name) == "string" and NS.NamePart(name) == (NS.PlayerName() or ""):lower()
+    return type(name) == "string" and NS.NameKey(name) == (NS.NameKey(NS.PlayerName() or "") or "")
 end
 
 function NS.SameName(a, b)
-    return type(a) == "string" and type(b) == "string" and NS.NamePart(a) == NS.NamePart(b)
+    return type(a) == "string" and type(b) == "string" and NS.NameKey(a) == NS.NameKey(b)
 end
 
 -- Same name typed in any letter case finds the stored entry.
@@ -209,9 +191,9 @@ frame:SetScript("OnEvent", function(_, event, ...)
     end
 end)
 
--- Guild roster: who is in the guild and who is online right now, by character name.
-NS.online = {}    -- name part -> true / false
-NS.members = {}   -- name part -> the roster's own spelling ("Farath-Coronel"), good to whisper
+-- Guild roster: who is in the guild and who is online right now, by full name.
+NS.online = {}    -- name key -> true / false
+NS.members = {}   -- name key -> "First Surname"
 local rosterLoaded = false
 local rosterLogged = false
 
@@ -224,29 +206,31 @@ local function ReadRoster()
     local count = GetNumGuildMembers and NS.Try(GetNumGuildMembers)
     if type(count) ~= "number" or count == 0 or not GetGuildRosterInfo then return end
     local wasOnline = NS.online
-    local online, members, sample = {}, {}, {}
+    local online, members, firsts, sample = {}, {}, {}, {}
     for i = 1, count do
         local name, _, _, _, _, _, _, _, isOnline = NS.Try(GetGuildRosterInfo, i)
         if type(name) == "string" and not NS.IsSecret(name) then
-            local part = NS.NamePart(name)
-            members[part] = name
-            online[part] = isOnline and true or false
-            if NS.IsSelf(name) then
-                local _, r = NS.SplitName(name)
-                if r then AddAlias(r) end
-            end
+            local first, surname = Split(name)
+            local full = surname and (first .. " " .. surname) or first
+            local key = full:lower()
+            members[key] = full
+            online[key] = isOnline and true or false
+            local f = first:lower()
+            if firsts[f] == nil then firsts[f] = full elseif firsts[f] ~= full then firsts[f] = false end
             if isOnline and #sample < 6 then sample[#sample + 1] = name end
         end
     end
-    NS.online, NS.members, rosterLoaded = online, members, true
+    local rosterFirst = {}
+    for f, full in pairs(firsts) do if full then rosterFirst[f] = full end end
+    NS.online, NS.members, NS.rosterFirst, rosterLoaded = online, members, rosterFirst, true
     NS.rosterTime = GetTime()
     if not rosterLogged then
         rosterLogged = true
         NS.Trace("roster %d, online e.g. %s", count, table.concat(sample, ", "))
     end
     if NS.OnRosterOnline then
-        for part, isOnline in pairs(online) do
-            if isOnline and wasOnline[part] ~= true then NS.OnRosterOnline(members[part]) end
+        for key, isOnline in pairs(online) do
+            if isOnline and wasOnline[key] ~= true then NS.OnRosterOnline(members[key]) end
         end
     end
 end
@@ -256,7 +240,7 @@ local ROSTER_FRESH = 120
 function NS.IsOnline(name)
     if NS.IsSelf(name) then return true end
     if not NS.rosterTime or GetTime() - NS.rosterTime > ROSTER_FRESH then return nil end
-    return NS.online[NS.NamePart(name)]
+    return NS.online[NS.NameKey(name)]
 end
 
 -- Is this character a member of our guild? Ourselves always counts.
@@ -264,10 +248,11 @@ function NS.IsGuildMember(name)
     if NS.IsSelf(name) then return true end
     if not (IsInGuild and IsInGuild()) then return false end
     if rosterLoaded then
-        if NS.members[NS.NamePart(name)] then return true end
+        if NS.members[NS.NameKey(name)] then return true end
         -- the roster may be a little old: ask the game before saying no
         if C_GuildInfo and C_GuildInfo.MemberExistsByName then
-            for _, n in ipairs({ name, NS.ShortName(name), (NS.SplitName(name)) }) do
+            local first, surname = Split(name)
+            for _, n in ipairs({ name, surname and (first .. "-" .. surname) or first }) do
                 if NS.Try(C_GuildInfo.MemberExistsByName, n) == true then return true end
             end
         end
@@ -276,19 +261,12 @@ function NS.IsGuildMember(name)
     return true -- The game cannot tell us yet; do not block.
 end
 
--- Where a whisper must go: our realm by bare name, another realm as "Name-Realm". In game the
--- roster and senders read "Name Realm" (1.2.2 log); squashing that to "NameRealm" reached
--- nobody. If the game answers "no player named", Comm tries "Name Realm" once.
+-- Where a whisper goes: "First-Surname" (Comm tries "First Surname" if the game says no one).
 function NS.WhisperName(name)
     if type(name) ~= "string" or NS.IsSecret(name) then return name end
-    if NS.IsSelf(name) then return NS.PlayerName() end
-    local short = NS.ShortName(name)
-    if not short:find("-", 1, true) then
-        -- a bare name: the roster knows the realm
-        local roster = NS.members[NS.NamePart(name)]
-        if roster then short = NS.ShortName(roster) end
-    end
-    return short
+    local first, surname = Split(NS.ShortName(name))
+    if surname then return first .. "-" .. surname end
+    return first
 end
 
 NS.On("GUILD_ROSTER_UPDATE", ReadRoster)
@@ -308,7 +286,7 @@ NS.On("ADDON_LOADED", function(name)
     c.managed = c.managed or c.owned or {}
     c.owned = nil
     for _, g in pairs(c.managed) do
-        g.leader = g.leader or UnitName("player")
+        g.leader = g.leader or NS.PlayerName()
         g.admins = g.admins or {}
         g.members = g.members or {}
         g.requests = g.requests or {}
@@ -324,7 +302,8 @@ NS.On("PLAYER_LOGIN", function()
     NS.Trace("==== login %s, Guild Muster Forever %s, locale %s, guild %s, level %s", tostring(NS.PlayerName()), NS.VERSION,
         tostring(GetLocale and GetLocale()), tostring(IsInGuild and IsInGuild() and GetGuildInfo and GetGuildInfo("player")),
         tostring(UnitLevel and UnitLevel("player")))
-    NS.Trace("realm %s, normalized %s, full %s", tostring(NS.Try(GetRealmName)), tostring(NS.Try(GetNormalizedRealmName)),
+    NS.Trace("full name %s (realm %s, normalized %s, UnitFullName %s)", tostring(NS.PlayerName()),
+        tostring(NS.Try(GetRealmName)), tostring(NS.Try(GetNormalizedRealmName)),
         tostring(UnitFullName and select(2, NS.Try(UnitFullName, "player"))))
     NS.RequestRoster()
     C_Timer.After(2, ReadRoster)

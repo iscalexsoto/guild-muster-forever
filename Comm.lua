@@ -24,6 +24,7 @@ local PARTIAL_TIMEOUT = 120     -- seconds to keep an incomplete message
 local queue = {}
 Comm.recentWhisper = {}
 local recentItems = {}   -- whispers sent in the last seconds, to try again under another spelling
+local recentGuild = {}   -- guild texts we sent, to recognise our own echo
 local tokens = BUCKET_MAX
 local handlers = {}
 local partial = {}
@@ -134,6 +135,9 @@ local function Pump()
     for key, p in pairs(partial) do
         if now - p.time > PARTIAL_TIMEOUT then partial[key] = nil end
     end
+    for text, t in pairs(recentGuild) do
+        if now - t > 30 then recentGuild[text] = nil end
+    end
     if #queue == 0 or Comm.InLockdown() then return end
     while #queue > 0 and tokens >= 1 do
         local item = queue[1]
@@ -144,6 +148,7 @@ local function Pump()
         if NS.db and NS.db.log then
             NS.Print(L.LOG_OUT, item.channel, item.target or "", item.text)
         end
+        if item.channel == "GUILD" then recentGuild[item.text] = GetTime() end
         if item.channel == "WHISPER" then
             Comm.recentWhisper[(item.target or ""):lower()] = GetTime()
             recentItems[#recentItems + 1] = { item = item, time = GetTime() }
@@ -161,7 +166,7 @@ C_Timer.NewTicker(TICK, Pump)
 local function OnAddonMessage(prefix, text, channel, sender)
     if prefix ~= Comm.PREFIX then return end
     if NS.IsSecret(text) or NS.IsSecret(sender) then return end
-    if channel == "GUILD" then NS.LearnOwnRealm(sender) end
+    if channel == "GUILD" and recentGuild[text] and GetTime() - recentGuild[text] < 10 then NS.LearnOwnSurname(sender) end
     sender = NS.ShortName(sender) -- "Name" for our realm, "Name-Realm" for another
     if NS.db and NS.db.log then NS.Print(L.LOG_IN, channel, sender, text) end
     local proto, kind, id, i, n, piece = text:match("^(%d+)~(%a)~(%w+)~(%d+)~(%d+)~(.*)$")
