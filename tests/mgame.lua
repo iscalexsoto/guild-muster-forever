@@ -62,7 +62,8 @@ function IsInGuild() return true end
 function GetGuildInfo() return "Corazon de Dragon" end
 function Ambiguate(name) return name end -- worst case: the game leaves the realm on
 function GetRealmName() return client.realm or "Blackcliff" end
-function GetNormalizedRealmName() return client.realm or "Blackcliff" end
+-- In game (1.2.1) the normalized realm did not match the realm on hidden messages: imitate that.
+function GetNormalizedRealmName() return (client.realm or "Blackcliff") .. "EU" end
 function GetAverageItemLevel() return client.ilvl + 0.4, client.ilvl + 0.2 end
 function GetInventoryItemLink(unit, slot)
     local s = client.gear[slot]

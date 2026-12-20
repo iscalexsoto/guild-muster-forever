@@ -65,11 +65,12 @@ class Client:
         self.run(os.path.join(HERE, "wowstub.lua"))
         data = self.lua.table_from({
             "name": name, "locale": locale, "class": cls, "race": race, "level": level, "ilvl": ilvl,
-            "version": "1.2.1", "gear": self.lua.table_from(gear), "profs": self.lua.table_from(profs),
+            "version": "1.2.2", "gear": self.lua.table_from(gear), "profs": self.lua.table_from(profs),
         })
         data.route = lambda p, t, c, tg: world.route(self, p, t, c, tg)
         data.realm = realm(name)
-        data.isGuild = lambda n: parse(n, realm(name)) in [(g, realm(g)) for g in world.guild]
+        # In game (1.2.1) MemberExistsByName said no to guildmates of other realms: imitate that.
+        data.isGuild = lambda n: ("-" not in n and " " not in n and n in world.guild and realm(n) == realm(name))
         data.rosterCount = lambda: len(world.guild)
         data.rosterInfo = lambda i: world.roster_info(i)
         self.data = data

@@ -89,7 +89,7 @@ function Comm.Send(kind, data, channel, target, onFail)
         end)
         return 1
     end
-    if channel == "WHISPER" and target then target = NS.ShortName(target) end
+    if channel == "WHISPER" and target then target = NS.WhisperName(target) end
     NS.Trace("out %s %s %s: %s", channel, tostring(target or ""), kind, Short(data))
     local parts = Split(data or "")
     local id = NewId()
@@ -156,6 +156,7 @@ C_Timer.NewTicker(TICK, Pump)
 local function OnAddonMessage(prefix, text, channel, sender)
     if prefix ~= Comm.PREFIX then return end
     if NS.IsSecret(text) or NS.IsSecret(sender) then return end
+    if channel == "GUILD" then NS.LearnOwnRealm(sender) end
     sender = NS.ShortName(sender) -- "Name" for our realm, "Name-Realm" for another
     if NS.db and NS.db.log then NS.Print(L.LOG_IN, channel, sender, text) end
     local proto, kind, id, i, n, piece = text:match("^(%d+)~(%a)~(%w+)~(%d+)~(%d+)~(.*)$")

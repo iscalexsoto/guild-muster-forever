@@ -7,7 +7,13 @@ professions to the group's leader and admins by hidden whisper. Managers place m
 tanks / healers / DPS. Assignments are symbolic and live only in the AddOn. Standalone: not
 part of the Adventurer's suite. Interface in English or Spanish, following the game's language.
 
-## Version 1.2.1
+## Version 1.2.2
+
+1.2.2: in game the realm names did not agree between hidden messages, the guild roster and
+the realm functions, so every message was dropped as "not in guild" (even our own). Characters
+are now told apart by name only (a guild rarely has two with the same name); the realm is kept
+to whisper (using the roster's spelling) and for display. The step log notes the realm names
+at login.
 
 1.2.1: a guild can mix characters from several realms. Names now travel with their realm
 ("Luxhell-Khan"), so groups, requests and data reach guildmates of another realm (1.2.0 dropped
